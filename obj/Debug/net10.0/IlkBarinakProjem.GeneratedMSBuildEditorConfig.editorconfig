@@ -1,0 +1,144 @@
+is_global = true
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = IlkBarinakProjem
+build_property.RootNamespace = IlkBarinakProjem
+build_property.ProjectDir = /Users/haticekubraerdem/Desktop/IlkBarinakProjem/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 10.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = /Users/haticekubraerdem/Desktop/IlkBarinakProjem
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Admin/GonulluYonetimi.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vR29udWxsdVlvbmV0aW1pLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Admin/KisiselAjanda.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vS2lzaXNlbEFqYW5kYS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Admin/PersonelListesi.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vUGVyc29uZWxMaXN0ZXNpLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Adoption/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRvcHRpb24vSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Adoption/KaraListe.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRvcHRpb24vS2FyYUxpc3RlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Adoption/Sahiplenilenler.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRvcHRpb24vU2FoaXBsZW5pbGVubGVyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Animal/Detay.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQW5pbWFsL0RldGF5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Animal/Duzenle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQW5pbWFsL0R1emVubGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Animal/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQW5pbWFsL0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Auth/ForgotPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQXV0aC9Gb3Jnb3RQYXNzd29yZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Auth/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQXV0aC9Mb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Cage/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2FnZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Cage/Rapor.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2FnZS9SYXBvci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Category/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ2F0ZWdvcnkvSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Complaint/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQ29tcGxhaW50L0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Examination/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRXhhbWluYXRpb24vSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Home/Ekle.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Fa2xlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Quarantine/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhcmFudGluZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Quarantine/Rapor.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUXVhcmFudGluZS9SYXBvci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Report/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvUmVwb3J0L0luZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Settings/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2V0dGluZ3MvSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Sterilization/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU3RlcmlsaXphdGlvbi9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Vaccine/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVmFjY2luZS9JbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/Users/haticekubraerdem/Desktop/IlkBarinakProjem/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-ezfmek4kcv

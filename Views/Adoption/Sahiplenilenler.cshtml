@@ -1,0 +1,25 @@
+<div class="container-fluid mt-4">
+    <h2 class="fw-bold"><i class="fa-solid fa-handshake text-success me-2"></i>Sahiplenilen Hayvanlar</h2>
+    <div class="card shadow-sm border-0 mt-3">
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Hayvan</th>
+                        <th>Sahiplenen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var item in Model) {
+                        <tr>
+                            <td>@item.Date</td>
+                            <td>@item.AnimalCode - @item.AnimalName</td>
+                            <td>@item.AdopterName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

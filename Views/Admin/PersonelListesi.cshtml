@@ -1,0 +1,175 @@
+@model List<dynamic>
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-id-card-clip text-primary me-2"></i>Personel Listesi</h2>
+        <button type="button" class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#personelEkleModal">
+            <i class="fa-solid fa-plus me-1"></i> Yeni Personel
+        </button>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>İletişim</th>
+                        <th>Rol</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@p.FullName</td>
+                            <td class="text-muted">@p.Username</td>
+                            <td>
+                                <div><i class="fa-solid fa-phone fa-sm text-muted"></i> @p.Phone</div>
+                                <div class="small text-muted"><i class="fa-solid fa-envelope fa-sm"></i> @p.Email</div>
+                            </td>
+                            <td><span class="badge bg-secondary">@p.Role</span></td>
+                            <td>
+                                @if(p.IsActive) { <span class="badge bg-success">Aktif</span> }
+                                else { <span class="badge bg-danger">Pasif</span> }
+                            </td>
+                            <td class="text-end">
+                                <!-- Düzenle Butonu (Verileri JS Fonksiyonuna Gönderir) -->
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#personelDuzenleModal"
+                                        onclick="duzenleModaliDoldur('@p.Id', '@p.FullName', '@p.Username', '@p.Phone', '@p.Email', '@p.Role', '@(p.IsActive ? "1" : "0")')">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- YENİ PERSONEL EKLE MODALI -->
+<div class="modal fade" id="personelEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white p-3">
+                <h5 class="modal-title fw-bold">Yeni Personel Kaydı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Admin" asp-action="PersonelEkle" method="post" class="bg-light p-4">
+                <div class="modal-body p-0">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label text-muted small fw-bold">Ad Soyad</label>
+                            <input type="text" name="FullName" class="form-control" required placeholder="Örn: Ahmet Yılmaz">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Kullanıcı Adı</label>
+                            <input type="text" name="Username" class="form-control" required placeholder="Sisteme giriş adı">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Şifre</label>
+                            <input type="password" name="Password" class="form-control" required placeholder="Geçici şifre">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Telefon Numarası</label>
+                            <input type="tel" name="Phone" class="form-control" placeholder="05XX XXX XX XX">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">E-Posta Adresi</label>
+                            <input type="email" name="Email" class="form-control" placeholder="ornek@posta.com">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label text-muted small fw-bold">Sistem Rolü / Yetkisi</label>
+                            <select name="Role" class="form-select border-primary shadow-sm" required>
+                                <option value="Veteriner">Veteriner Hekim</option>
+                                <option value="Personel">Barınak Personeli</option>
+                                <option value="SahaEkibi">Saha Personeli</option>
+                                <option value="Yonetici">Sistem Yöneticisi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-transparent border-0 mt-3 p-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- PERSONEL DÜZENLE MODALI -->
+<div class="modal fade" id="personelDuzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-warning text-dark p-3">
+                <h5 class="modal-title fw-bold">Personel Bilgilerini Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Admin" asp-action="PersonelDuzenle" method="post" class="bg-light p-4">
+                <div class="modal-body p-0">
+                    <div class="row">
+                        <!-- Güncelleme için Id gizli olarak tutulur -->
+                        <input type="hidden" name="Id" id="editId">
+                        
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label text-muted small fw-bold">Ad Soyad</label>
+                            <input type="text" name="FullName" id="editFullName" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Kullanıcı Adı</label>
+                            <input type="text" name="Username" id="editUsername" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Telefon Numarası</label>
+                            <input type="tel" name="Phone" id="editPhone" class="form-control">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label text-muted small fw-bold">E-Posta Adresi</label>
+                            <input type="email" name="Email" id="editEmail" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Sistem Rolü</label>
+                            <select name="Role" id="editRole" class="form-select border-warning shadow-sm" required>
+                                <option value="Veteriner">Veteriner Hekim</option>
+                                <option value="Personel">Barınak Personeli</option>
+                                <option value="SahaEkibi">Saha Personeli</option>
+                                <option value="Yonetici">Sistem Yöneticisi</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Durum</label>
+                            <select name="IsActive" id="editIsActive" class="form-select border-warning shadow-sm" required>
+                                <option value="1">Aktif (Çalışıyor)</option>
+                                <option value="0">Pasif (Ayrıldı vb.)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-transparent border-0 mt-3 p-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-warning fw-bold px-4">Değişiklikleri Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tablodaki Düzenle butonuna basılınca çalışan ve Modal'ın içini dolduran fonksiyon
+    function duzenleModaliDoldur(id, fullName, username, phone, email, role, isActive) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editFullName').value = fullName;
+        document.getElementById('editUsername').value = username;
+        // Telefon veya e-posta boş ('-') ise inputu temizle
+        document.getElementById('editPhone').value = (phone !== '-') ? phone : '';
+        document.getElementById('editEmail').value = (email !== '-') ? email : '';
+        document.getElementById('editRole').value = role;
+        document.getElementById('editIsActive').value = isActive;
+    }
+</script>

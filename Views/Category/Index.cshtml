@@ -1,0 +1,97 @@
+@model List<dynamic>
+
+<style>
+    .hover-bg-light:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s ease-in-out;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    
+    <!-- BAŞLIK VE EKLE BUTONU -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="m-0 fw-bold text-dark">
+            <i class="fa-solid fa-dog text-primary me-2"></i> Köpek Irkları
+        </h4>
+        <button type="button" class="btn btn-primary btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#irkEkleModal">
+            <i class="fa-solid fa-plus me-1"></i> Yeni Irk Ekle
+        </button>
+    </div>
+
+    <!-- LİSTE KARTI VE ARAMA ÇUBUĞU -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3 pb-2 border-bottom">
+            <form asp-controller="Category" asp-action="Index" method="get">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-light border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <!-- Arama yapıldığında otomatik post edilmesi için onchange eklendi -->
+                    <input type="text" name="arama" value="@ViewBag.Arama" class="form-control border-0 bg-light" placeholder="Irk adı ile ara (Örn: Golden Retriever, Sivas Kangalı...)" onchange="this.form.submit()">
+                    <button type="submit" class="btn btn-secondary border-0 px-3 fw-bold">Ara</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="card-body p-0">
+            <ul class="list-group list-group-flush">
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3 hover-bg-light">
+                            <div class="d-flex align-items-center">
+                                <i class="fa-solid fa-paw text-muted opacity-50 me-2"></i>
+                                <span class="fw-bold text-dark">@item.BreedName</span>
+                            </div>
+                            <div>
+                                <!-- Sistemdeki hayvan sayısını gösteren zarif rozet -->
+                                <span class="badge bg-primary rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.85rem;" title="Sistemde kayıtlı bu ırktan hayvan sayısı">
+                                    @item.Count
+                                </span>
+                            </div>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="list-group-item text-center py-4 text-muted">
+                        <div class="bg-secondary bg-opacity-10 d-inline-flex rounded-circle p-3 mb-2">
+                            <i class="fa-solid fa-magnifying-glass fs-3 text-secondary opacity-75"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark">Kayıt Bulunamadı</h6>
+                        <p class="mb-0 small">Aradığınız kriterlere uygun herhangi bir köpek ırkı bulunmuyor.</p>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- YENİ IRK EKLE MODAL -->
+<div class="modal fade" id="irkEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-plus-circle me-2"></i> Yeni Köpek Irkı Ekle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form asp-controller="Category" asp-action="IrkEkle" method="post">
+                <div class="modal-body bg-light p-4">
+                    
+                    <!-- Türü sabitlediğimiz için ID her zaman 1 (Köpek) olarak gönderilecek -->
+                    <input type="hidden" name="speciesId" value="1" />
+                    
+                    <div>
+                        <label class="form-label fw-bold small text-muted text-uppercase mb-2">Irk Adı</label>
+                        <input type="text" class="form-control border-0 shadow-sm" name="breedName" required placeholder="Örn: Sivas Kangalı">
+                    </div>
+                    
+                </div>
+                <div class="modal-footer border-0 bg-white">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">Sisteme Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

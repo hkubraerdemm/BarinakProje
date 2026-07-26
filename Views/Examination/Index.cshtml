@@ -1,0 +1,333 @@
+@model List<dynamic>
+
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-notes-medical text-primary me-2"></i>Muayene Kayıtları</h2>
+        <button type="button" class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#muayeneEkleModal">
+            <i class="fa-solid fa-plus me-1"></i> Yeni Muayene Girişi
+        </button>
+    </div>
+
+    <!-- Arama Alanı -->
+    <div class="card p-3 mb-4 shadow-sm border-0 bg-white">
+        <form asp-controller="Examination" asp-action="Index" method="get" class="row g-2">
+            <div class="col-md-10">
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Küpe No, Çip No, Sistem Kodu, İsim veya Teşhis ile ara...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="fa-solid fa-magnifying-glass"></i> Ara
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Veri Tablosu -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Hayvan Bilgisi</th>
+                        <th>Hekim</th>
+                        <th>Teşhis / Genel Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null && Model.Count > 0)
+                    {
+                        @foreach (var exam in Model)
+                        {
+                            <tr>
+                                <td class="text-muted"><i class="fa-regular fa-clock me-1"></i> @exam.ExamDate</td>
+                                <td>
+                                    <span class="badge bg-secondary me-2">@exam.AnimalCode</span> 
+                                    <span class="fw-bold">@exam.AnimalName</span>
+                                </td>
+                                <td><i class="fa-solid fa-user-doctor text-info me-1"></i> @exam.VetName</td>
+                                <td>
+                                    <span class="fw-semibold text-danger d-block">@(string.IsNullOrEmpty(exam.Diagnosis) ? "Girilmemiş" : exam.Diagnosis)</span>
+                                    <small class="text-muted d-block">@(string.IsNullOrEmpty(exam.GeneralCondition) ? "-" : exam.GeneralCondition)</small>
+                                    
+                                    <!-- TABLODA PARAZİT GÖSTERİMİ -->
+                                    @if (!string.IsNullOrEmpty(exam.ParazitTuru))
+                                    {
+                                        string parazitMetni = exam.ParazitTuru == "IC_PARAZIT" ? "İç Parazit" : 
+                                                              exam.ParazitTuru == "DIS_PARAZIT" ? "Dış Parazit" : 
+                                                              exam.ParazitTuru == "IC_DIS_PARAZIT" ? "İç ve Dış Parazit" : exam.ParazitTuru;
+                                        <span class="badge bg-warning text-dark mt-1"><i class="fa-solid fa-shield-cat"></i> @parazitMetni Uygulandı</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" title="Muayeneyi Düzenle" data-bs-toggle="modal" data-bs-target="#muayeneDuzenleModal_@exam.Id">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Sistemde kayıtlı muayene verisi bulunamadı.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- HER KAYIT İÇİN DÜZENLEME MODALI OLUŞTURULUYOR -->
+@if(Model != null)
+{
+    @foreach (var exam in Model)
+    {
+        <div class="modal fade" id="muayeneDuzenleModal_@exam.Id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header bg-primary text-white p-3">
+                        <h5 class="modal-title fw-bold">Muayene Kaydını Düzenle: @exam.AnimalName</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-controller="Examination" asp-action="DuzenleKaydet" method="post" class="bg-light p-4">
+                        <input type="hidden" name="Id" value="@exam.Id" />
+                        <div class="modal-body p-0">
+                            <div class="row g-4">
+                                <div class="col-md-12 mb-2">
+                                    <div class="alert alert-info py-2 mb-0">
+                                        <i class="fa-solid fa-circle-info me-1"></i> <strong>@exam.AnimalCode</strong> kodlu hayvanın <strong>@exam.ExamDate</strong> tarihli kayıt detayları.
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Muayene Tarihi ve Saati</label>
+                                    <input type="datetime-local" name="ExaminationDate" class="form-control" value="@exam.ExamDateRaw" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-primary small fw-bold">Sonraki Kontrol Tarihi</label>
+                                    <input type="date" name="NextControlDate" class="form-control border-primary" value="@exam.NextControlDate">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Kilo (kg)</label>
+                                    <input type="number" step="0.1" name="WeightKg" class="form-control" value="@exam.WeightKg">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label text-muted small fw-bold">Vücut Isısı (°C)</label>
+                                    <input type="number" step="0.1" name="Temperature" class="form-control" value="@exam.Temperature">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-muted small fw-bold">Genel Durum & Semptomlar</label>
+                                    <textarea name="GeneralCondition" class="form-control" rows="2">@exam.GeneralCondition</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label text-danger small fw-bold">Klinik Teşhis / Tanı</label>
+                                    <textarea name="Diagnosis" class="form-control border-danger" rows="2">@exam.Diagnosis</textarea>
+                                </div>
+                                
+                                <!-- DÜZENLEME MODALI PARAZİT ALANI (KAYITLIYSA DOLU GELİR - HATA GİDERİLDİ) -->
+                                <div class="col-12">
+                                    <div class="card border-warning bg-white shadow-sm p-3">
+                                        <div class="form-check">
+                                            @{ bool hasParazit = !string.IsNullOrEmpty(exam.ParazitTuru); }
+                                            <input class="form-check-input" type="checkbox" id="parazitCheck_@exam.Id" name="ParazitYapildi" value="true" @(hasParazit ? "checked" : "") onchange="toggleParazitAlanlari('@exam.Id')">
+                                            <label class="form-check-label fw-bold text-dark" for="parazitCheck_@exam.Id">
+                                                <i class="fa-solid fa-shield-cat text-warning me-1"></i> Bu muayenede Parazit Uygulaması Yapıldı mı?
+                                            </label>
+                                        </div>
+                                        <div class="mt-3" id="parazitDetayBolumu_@exam.Id" style="@(hasParazit ? "display: block;" : "display: none;")">
+                                            <label class="form-label text-muted small fw-bold">Parazit Uygulama Türü</label>
+                                            <select name="ParazitTuru" class="form-select border-warning">
+                                                <option value="" selected="@(!hasParazit ? "selected" : null)">Seçiniz...</option>
+                                                <option value="IC_PARAZIT" selected="@(exam.ParazitTuru == "IC_PARAZIT" ? "selected" : null)">İç Parazit Uygulaması</option>
+                                                <option value="DIS_PARAZIT" selected="@(exam.ParazitTuru == "DIS_PARAZIT" ? "selected" : null)">Dış Parazit Uygulaması</option>
+                                                <option value="IC_DIS_PARAZIT" selected="@(exam.ParazitTuru == "IC_DIS_PARAZIT" ? "selected" : null)">İç ve Dış Parazit Uygulaması</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label text-muted small fw-bold">Ek Notlar / Tedavi Özeti</label>
+                                    <input type="text" name="Notes" class="form-control" value="@exam.Notes">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-transparent border-0 mt-4 p-0 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                            <button type="submit" class="btn btn-primary fw-bold px-4">Değişiklikleri Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<!-- YENİ MUAYENE EKLE MODALI -->
+<div class="modal fade" id="muayeneEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white p-3">
+                <h5 class="modal-title fw-bold">Yeni Klinik Muayene Kaydı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <form asp-controller="Examination" asp-action="Ekle" method="post" class="bg-light p-4">
+                <div class="modal-body p-0">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Muayene Edilen Hayvan</label>
+                            <select name="AnimalId" id="animalSelect" required>
+                                <option value="">İsim, Çip veya Küpe No Yazın...</option>
+                                @foreach (var h in ViewBag.Hayvanlar)
+                                {
+                                    <option value="@h.Id">@h.Display</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Muayene Tarihi ve Saati</label>
+                            <input type="datetime-local" name="ExaminationDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required>
+                        </div>
+                        
+                        <!-- GEÇMİŞ KAYITLAR KUTUSU -->
+                        <div class="col-12" id="historySection" style="display: none;">
+                            <div class="card border-info bg-white shadow-sm">
+                                <div class="card-header bg-info bg-opacity-10 text-info fw-bold py-2">
+                                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Tıbbi Geçmiş Kayıtları
+                                </div>
+                                <div class="card-body p-2" id="historyContent" style="max-height: 180px; overflow-y: auto;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Kilo (kg)</label>
+                            <input type="number" step="0.1" name="WeightKg" class="form-control" placeholder="Örn: 15.5">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Vücut Isısı (°C)</label>
+                            <input type="number" step="0.1" name="Temperature" class="form-control" placeholder="Örn: 38.5">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label text-muted small fw-bold">Genel Durum & Semptomlar</label>
+                            <textarea name="GeneralCondition" class="form-control" rows="2" placeholder="Hayvanın genel kondisyonu, şikayetler..."></textarea>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label class="form-label text-danger small fw-bold">Klinik Teşhis / Tanı</label>
+                            <textarea name="Diagnosis" class="form-control border-danger" rows="2" placeholder="Konulan teşhis..."></textarea>
+                        </div>
+
+                        <!-- YENİ KAYIT MODALI PARAZİT ALANI -->
+                        <div class="col-12">
+                            <div class="card border-warning bg-white shadow-sm p-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="parazitCheck_Yeni" name="ParazitYapildi" value="true" onchange="toggleParazitAlanlari('Yeni')">
+                                    <label class="form-check-label fw-bold text-dark" for="parazitCheck_Yeni">
+                                        <i class="fa-solid fa-shield-cat text-warning me-1"></i> Bu muayenede Parazit Uygulaması Yapıldı mı?
+                                    </label>
+                                </div>
+                                <div class="mt-3" id="parazitDetayBolumu_Yeni" style="display: none;">
+                                    <label class="form-label text-muted small fw-bold">Parazit Uygulama Türü</label>
+                                    <select name="ParazitTuru" class="form-select border-warning">
+                                        <option value="">Seçiniz...</option>
+                                        <option value="IC_PARAZIT">İç Parazit Uygulaması</option>
+                                        <option value="DIS_PARAZIT">Dış Parazit Uygulaması</option>
+                                        <option value="IC_DIS_PARAZIT">İç ve Dış Parazit Uygulaması</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Ek Notlar</label>
+                            <input type="text" name="Notes" class="form-control" placeholder="Uygulanan tedavi veya notlar">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-primary small fw-bold">Sonraki Kontrol Tarihi</label>
+                            <input type="date" name="NextControlDate" class="form-control border-primary">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer bg-transparent border-0 mt-4 p-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">Muayeneyi Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    // Dinamik ID destekli Parazit alanlarını açıp kapatan fonksiyon
+    function toggleParazitAlanlari(id) {
+        var checkbox = document.getElementById("parazitCheck_" + id);
+        var detayBolumu = document.getElementById("parazitDetayBolumu_" + id);
+        if (checkbox.checked) {
+            detayBolumu.style.display = "block";
+        } else {
+            detayBolumu.style.display = "none";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        const tomSelectInstance = new TomSelect("#animalSelect", {
+            create: false,
+            sortField: { field: "text", direction: "asc" }
+        });
+
+        const historySection = document.getElementById("historySection");
+        const historyContent = document.getElementById("historyContent");
+
+        tomSelectInstance.on("change", function(animalId) {
+            if (!animalId) {
+                historySection.style.display = "none";
+                return;
+            }
+            fetch('/Examination/GetAnimalHistory?animalId=' + animalId)
+                .then(response => response.json())
+                .then(data => {
+                    historySection.style.display = "block"; 
+                    if (data.length > 0) {
+                        let html = '<ul class="list-group list-group-flush mb-0">';
+                        data.forEach(item => {
+                            // GEÇMİŞ LİSTESİNDE PARAZİT GÖSTERİMİ
+                            let parazitBadge = item.parazitTuru ? `<span class="badge bg-warning text-dark ms-2"><i class="fa-solid fa-shield-cat"></i> Parazit Yapılmış</span>` : '';
+                            
+                            html += `
+                                <li class="list-group-item px-2 py-2 border-bottom">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-bold text-dark"><i class="fa-regular fa-calendar-days text-muted me-1"></i> ${item.examDate}</span>
+                                        <span class="text-danger fw-semibold">${item.diagnosis} ${parazitBadge}</span>
+                                    </div>
+                                    <div class="text-muted small mt-1">
+                                        <strong>Bulgular:</strong> ${item.condition} <br>
+                                        <strong>Hekim:</strong> ${item.vetName}
+                                    </div>
+                                </li>`;
+                        });
+                        html += '</ul>';
+                        historyContent.innerHTML = html;
+                    } else {
+                        historyContent.innerHTML = `
+                            <div class="text-center text-muted py-3">
+                                <i class="fa-solid fa-file-medical mb-2 fs-4"></i><br>
+                                Bu hayvana ait geçmiş tıbbi kayıt bulunmuyor.<br>Sistemdeki ilk kayıt bu olacak.
+                            </div>`;
+                    }
+                })
+                .catch(error => console.error("Hata:", error));
+        });
+    });
+</script>

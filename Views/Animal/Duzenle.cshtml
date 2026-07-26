@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fa-solid fa-pen-to-square text-warning"></i> Kayıt Düzenle</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary shadow-sm">
+            <i class="fa-solid fa-arrow-left"></i> İptal
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 bg-white">
+        <div class="card-body text-center p-5">
+            <i class="fa-solid fa-tools fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Düzenleme Formu Hazırlanıyor...</h4>
+            <p class="text-muted">Bu ekranda hayvanın mevcut bilgileri form kutularına dolu olarak gelecek ve güncellemeler yapılabilecektir.</p>
+            <p class="badge bg-light text-dark border">Düzenlenecek ID: @ViewContext.RouteData.Values["id"]</p>
+        </div>
+    </div>
+</div>

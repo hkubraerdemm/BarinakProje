@@ -1,0 +1,446 @@
+@model List<dynamic>
+
+@{
+    var userRole = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    bool isAdminOrVet = userRole == "Yonetici" || userRole == "Veteriner";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-truck-fast text-primary me-2"></i> Saha İhbar Yönetimi</h2>
+        <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#yeniIhbarModal">
+            <i class="fa-solid fa-plus me-1"></i> Yeni İhbar Kaydı
+        </button>
+    </div>
+    <hr>
+
+    <div class="card shadow-sm border-0 border-top border-primary border-4">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th>
+                        <th>İhbar No</th>
+                        <th>İhbar Eden</th>
+                        <th>İhbar Türü</th>
+                        <th>Konum</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null && Model.Count > 0)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-muted small"><i class="fa-regular fa-clock me-1"></i> @item.Date</td>
+                                <td><span class="badge bg-secondary">@item.ComplaintNo</span></td>
+                                <td>
+                                    <div class="fw-bold">@item.Name</div>
+                                    <div class="text-muted small">@item.Phone</div>
+                                </td>
+                                <td>@item.Type</td>
+                                <td><i class="fa-solid fa-location-dot text-danger me-1"></i> @item.Location</td>
+                                <td>
+                                    @if(item.Status == "YENI") {
+                                        <span class="badge bg-danger">Yeni İhbar</span>
+                                    } else if(item.Status == "EKIBE_ATANDI") {
+                                        <span class="badge bg-warning text-dark">Ekibe Atandı</span>
+                                    } else if(item.Status == "SAHADA") {
+                                        <span class="badge bg-info text-dark">Müdahale Ediliyor</span>
+                                    } else if(item.Status == "TAMAMLANDI") {
+                                        <span class="badge bg-success">Tamamlandı</span>
+                                    } else {
+                                        <span class="badge bg-dark">İptal Edildi</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="ihbarDetayAc(@item.Id, '@item.ComplaintNo', '@item.Status')">Detay / İşlem</button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Sistemde kayıtlı ihbar bulunmamaktadır.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- YENİ İHBAR EKLEME MODALI -->
+<div class="modal fade" id="yeniIhbarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <form asp-controller="Complaint" asp-action="YeniIhbarEkle" method="post">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-plus me-1"></i> Yeni İhbar Oluştur</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">İhbar Eden Kişi (Ad Soyad) <span class="text-danger">*</span>:</label>
+                        <input type="text" name="ihbarEdenAdi" class="form-control" placeholder="Örn: Ahmet Yılmaz" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">İletişim Telefonu <span class="text-danger">*</span>:</label>
+                        <input type="text" name="ihbarEdenTelefon" class="form-control" placeholder="Örn: 0555..." required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">İhbar Türü <span class="text-danger">*</span>:</label>
+                        <select name="ihbarTuru" class="form-select border-primary shadow-sm" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="YARALI_HAYVAN">Yaralı Hayvan</option>
+                            <option value="SALDIRGAN_HAYVAN">Saldırgan Hayvan</option>
+                            <option value="TRAFIK_KAZASI">Trafik Kazası</option>
+                            <option value="YENI_DOGAN_YAVRU">Yeni Doğan Yavru</option>
+                            <option value="TERK_EDILMIS_SAHIPLI_HAYVAN">Terk Edilmiş Sahipli Hayvan</option>
+                            <option value="DIGER">Diğer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Konum / Adres Tarifi <span class="text-danger">*</span>:</label>
+                        <input type="text" name="konumText" class="form-control" placeholder="Örn: Cumhuriyet Mahallesi Atatürk Caddesi No:12" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">İhbar Açıklaması / Detay <span class="text-danger">*</span>:</label>
+                        <textarea name="aciklama" class="form-control" rows="3" placeholder="Hayvanın durumu hakkında ek bilgiler..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">İhbarı Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- İHBAR DETAY VE İŞLEM MODALI -->
+<div class="modal fade" id="ihbarDetayModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <form id="ihbarDetayForm" asp-controller="Complaint" asp-action="SahaIslemiKaydet" method="post">
+                <input type="hidden" name="complaintId" id="modalComplaintId">
+                
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold">İhbar Durumu Güncelle</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <h6 class="mb-4 text-primary fw-bold border-bottom pb-2">Kayıt: <span id="modalIhbarNo"></span></h6>
+                    
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-bold">Genel İhbar Durumu <span class="text-danger">*</span>:</label>
+                        <select name="yeniDurum" class="form-select border-primary shadow-sm" id="modalDurumSelect" required>
+                            <option value="YENI">Yeni İhbar</option>
+                            <option value="EKIBE_ATANDI">Ekibe Atandı (Bekliyor)</option>
+                            <option value="SAHADA">Sahada / Müdahale Ediliyor</option>
+                            <option value="TAMAMLANDI">İşlem Tamamlandı</option>
+                            <option value="IPTAL">İhbar İptal Edildi</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4 p-3 bg-light rounded border">
+                        <label class="form-label text-dark small fw-bold"><i class="fa-solid fa-truck-medical me-1"></i> Saha İşlem Sonucu <span class="text-danger">*</span>:</label>
+                        <select name="sahaSonucu" class="form-select mb-3" id="sahaSonucuSelect" required>
+                            <option value="">(İşlem sonucu seçiniz...)</option>
+                            <option value="HAYVAN_ALINDI">Hayvan Alındı (Barınağa Geliyor)</option>
+                            <option value="YERINDE_MUDAHALE">Yerinde Müdahale Edildi</option>
+                            <option value="BULUNAMADI">Hayvan Bulunamadı / Kaçtı</option>
+                            <option value="SAHIBI_TESPIT">Sahibi Tespit Edildi / Teslim</option>
+                            <option value="BASKA_KURUMA_YONLENDIRILDI">Başka Kuruma Yönlendirildi</option>
+                        </select>
+
+                        <label class="form-label text-dark small fw-bold mt-2">Genel Ön Durum Bilgisi / Notlar:</label>
+                        <textarea name="onDurumBilgisi" class="form-control" rows="3" placeholder="Örn: Hayvan korkmuş durumda, sağ arka bacağında hafif ezilme var..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4">İşlemi Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (isAdminOrVet)
+{
+    <div class="modal fade" id="ekleModal" tabindex="-1" aria-labelledby="ekleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="ekleModalLabel">Yeni Hayvan Kabul Formu</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <form asp-controller="Animal" asp-action="Ekle" method="post">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-3 border-0">
+                                    <div class="card-header bg-primary text-white fw-bold">Temel Kimlik Bilgileri</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Tür <span class="text-danger">*</span></label>
+                                                <select class="form-select" name="SpeciesId" required>
+                                                    <option value="">Seçiniz...</option>
+                                                    <option value="1">Köpek</option>
+                                                    <option value="2">Kedi</option>
+                                                    <option value="3">Kuş</option>
+                                                    <option value="4">Diğer</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Cinsiyet <span class="text-danger">*</span></label>
+                                                <select class="form-select" name="Sex" required>
+                                                    <option value="">Seçiniz...</option>
+                                                    <option value="BILINMIYOR">Bilinmiyor</option>
+                                                    <option value="ERKEK">Erkek</option>
+                                                    <option value="DISI">Dişi</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">İsim (Varsa)</label>
+                                            <input type="text" class="form-control" name="Name" placeholder="Örn: Karabaş">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Mikroçip Numarası</label>
+                                            <input type="text" class="form-control" name="MicrochipNo" placeholder="15 haneli çip numarası">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Küpe Numarası</label>
+                                            <input type="text" class="form-control" name="EarTag" placeholder="Örn: TR-123456">
+                                        </div>
+                                        
+                                        <!-- YENİ IRK DİNAMİK ARAMA VE EKLEME KISMI -->
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Irk Seçimi <span class="text-danger">*</span></label>
+                                            <div class="d-flex" id="breedSelectContainer">
+                                                <div style="flex-grow: 1;">
+                                                    <select class="form-select select2-breed" name="BreedId" id="breedSelect" style="width: 100%;" required>
+                                                        <option value="">Arama yapın veya listeden seçin...</option>
+                                                        @if (ViewBag.Irklar != null)
+                                                        {
+                                                            foreach (var irk in ViewBag.Irklar)
+                                                            {
+                                                                <option value="@irk.Id">@irk.Name</option>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="1">Sokak Köpeği (Melez)</option>
+                                                            <option value="2">Golden Retriever</option>
+                                                            <option value="3">Kangal</option>
+                                                            <option value="4">Tekir Kedi</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <button class="btn btn-primary ms-1" type="button" onclick="showNewBreedInput()" title="Listede Yoksa Yeni Ekle" style="border-radius: 0.375rem;">
+                                                    <i class="fa-solid fa-plus"></i>
+                                                </button>
+                                            </div>
+
+                                            <div class="input-group mt-2" id="newBreedContainer" style="display: none;">
+                                                <input type="text" class="form-control border-primary shadow-sm" name="NewBreed" id="newBreedInput" placeholder="Yeni ırk adını yazın...">
+                                                <button class="btn btn-success px-3" type="button" onclick="confirmNewBreed()" title="Onayla ve Ekle">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </button>
+                                                <button class="btn btn-danger px-3" type="button" onclick="cancelNewBreed()" title="İptal">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <!-- YENİ IRK KISMI SONU -->
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Barınağa Geliş Tarihi <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" name="IntakeDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm border-0 mb-3">
+                                    <div class="card-header bg-danger text-white fw-bold">Sağlık ve Fiziksel Durum</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Kilo (kg)</label>
+                                                <input type="number" step="0.01" class="form-control" name="WeightKg">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Tahmini Yaş</label>
+                                                <input type="text" class="form-control" name="EstimatedAgeText" placeholder="Örn: 2 Aylık">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Renk <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" name="Color" placeholder="Örn: Siyah Beyaz" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Eşkal (Belirgin İzler)</label>
+                                                <input type="text" class="form-control" name="DistinctiveMarks" placeholder="Örn: Sağ kulağı kesik">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Sağlık Durumu <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="HealthStatus" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BILINMIYOR">Değerlendirilmedi</option>
+                                                <option value="SAGLIKLI">Sağlıklı</option>
+                                                <option value="HAFIF_YARALI">Hafif Yaralı</option>
+                                                <option value="AGIR_YARALI">Ağır Yaralı</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label text-primary small fw-bold">Sistem Durumu <span class="text-danger">*</span></label>
+                                            <select class="form-select border-primary shadow-sm" name="MainStatus" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BARINAKTA">Sağlıklı / Barınakta</option>
+                                                <option value="TEDAVIDE">Tedavide</option>
+                                                <option value="KARANTINADA">Karantinada</option>
+                                                <option value="GOZLEMDE">Kontrol Altında</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Risk Seviyesi <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="RiskLevel" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="NORMAL">Normal</option>
+                                                <option value="DIKKAT">Dikkat Gerektirir</option>
+                                                <option value="TEHLIKELI">Tehlikeli / Saldırgan</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Ek Notlar</label>
+                                            <textarea class="form-control" name="Notes" rows="2" placeholder="Sistem notları..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-white border-0 mt-2">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+                            <button type="submit" class="btn btn-success fw-bold shadow">Sisteme Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .select2-container .select2-selection--single { height: 38px !important; border: 1px solid #ced4da; border-radius: 0.375rem; }
+        .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 38px !important; }
+        .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px !important; }
+    </style>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var checkJquery = setInterval(function() {
+                if (window.jQuery) {
+                    clearInterval(checkJquery);
+                    $.getScript("https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js", function() {
+                        $('.select2-breed').select2({
+                            dropdownParent: $('#ekleModal'),
+                            placeholder: "Arama yapın veya listeden seçin...",
+                            width: '100%',
+                            allowClear: true
+                        });
+                    });
+                }
+            }, 100);
+        });
+
+        function showNewBreedInput() {
+            document.getElementById('breedSelectContainer').style.display = 'none';
+            document.getElementById('newBreedContainer').style.display = 'flex';
+            document.getElementById('newBreedInput').focus();
+        }
+
+        function cancelNewBreed() {
+            document.getElementById('newBreedInput').value = '';
+            document.getElementById('newBreedContainer').style.display = 'none';
+            document.getElementById('breedSelectContainer').style.display = 'flex';
+            
+            if (window.jQuery && $.fn.select2) {
+                $('#breedSelect').val(null).trigger('change');
+            }
+        }
+
+        function confirmNewBreed() {
+            var newBreedName = document.getElementById('newBreedInput').value.trim();
+            if (newBreedName === "") {
+                alert("Lütfen eklenecek yeni ırkın adını girin.");
+                return;
+            }
+
+            if (window.jQuery && $.fn.select2) {
+                var newOption = new Option(newBreedName + " (Yeni Eklenecek)", "0", true, true);
+                $('#breedSelect').append(newOption).trigger('change');
+            }
+
+            document.getElementById('newBreedContainer').style.display = 'none';
+            document.getElementById('breedSelectContainer').style.display = 'flex';
+        }
+    </script>
+}
+
+<script>
+    function ihbarDetayAc(id, ihbarNo, mevcutDurum) {
+        document.getElementById('modalComplaintId').value = id;
+        document.getElementById('modalIhbarNo').innerText = ihbarNo;
+        
+        var durumSelect = document.getElementById('modalDurumSelect');
+        if(durumSelect) {
+            durumSelect.value = mevcutDurum;
+        }
+
+        new bootstrap.Modal(document.getElementById('ihbarDetayModal')).show();
+    }
+
+    document.getElementById('ihbarDetayForm').addEventListener('submit', function(e) {
+        var selectedSonuc = document.getElementById('sahaSonucuSelect').value;
+        var userRoleIsAdminOrVet = "@(isAdminOrVet ? "true" : "false")" === "true";
+
+        if (selectedSonuc === 'HAYVAN_ALINDI' && userRoleIsAdminOrVet) {
+            e.preventDefault(); 
+
+            var formData = new FormData(this);
+            fetch(this.action, {
+                method: this.method,
+                body: formData
+            }).then(function(response) {
+                var ihbarModalEl = document.getElementById('ihbarDetayModal');
+                var ihbarModal = bootstrap.Modal.getInstance(ihbarModalEl);
+                if (ihbarModal) ihbarModal.hide();
+
+                setTimeout(function() {
+                    var ekleModalEl = document.getElementById('ekleModal');
+                    if (ekleModalEl) {
+                        var ekleModal = new bootstrap.Modal(ekleModalEl);
+                        ekleModal.show();
+                    }
+                }, 500);
+            });
+        }
+    });
+</script>

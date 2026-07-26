@@ -1,0 +1,523 @@
+﻿@model List<IlkBarinakProjem.Models.Animal>
+
+@{
+    var userRole = User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    bool isSahaEkibi = userRole == "SahaEkibi";
+}
+
+<!-- KARTLAR İÇİN TIKLAMA ANİMASYONU VE LİSTE STİLLERİ -->
+<style>
+    .clickable-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .clickable-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+        cursor: pointer;
+    }
+    .agenda-item {
+        border-left: 4px solid transparent;
+        transition: all 0.2s;
+    }
+    .agenda-item:hover {
+        background-color: #f8f9fa;
+        border-left-color: #0d6efd;
+    }
+    .agenda-actions .btn {
+        padding: 0.15rem 0.4rem;
+        font-size: 0.8rem;
+    }
+    .agenda-text-done {
+        text-decoration: line-through;
+        opacity: 0.5;
+    }
+</style>
+
+@if (!isSahaEkibi)
+{
+    <!-- İSTATİSTİK KARTLARI (BALONLAR) -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-primary shadow-sm border-0 h-100 clickable-card position-relative">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1" style="font-size: 0.85rem; opacity: 0.8;">Barınaktaki Toplam Hayvan</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.Toplam</h2>
+                    </div>
+                    <i class="fa-solid fa-building-circle-check fa-2x" style="opacity: 0.4;"></i>
+                    <a asp-controller="Animal" asp-action="Index" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-success shadow-sm border-0 h-100 clickable-card position-relative">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1" style="font-size: 0.85rem; opacity: 0.8;">Sahiplendirilen (Yuva Bulan)</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.Sahiplendirilen</h2>
+                    </div>
+                    <i class="fa-solid fa-house-chimney-heart fa-2x" style="opacity: 0.4;"></i>
+                    <a asp-controller="Adoption" asp-action="Sahiplenilenler" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-white bg-danger shadow-sm border-0 h-100 clickable-card position-relative">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1" style="font-size: 0.85rem; opacity: 0.8;">Hasta / Tedavi Gören</h6>
+                        <h2 class="mb-0 fw-bold">@ViewBag.Hasta</h2>
+                    </div>
+                    <i class="fa-solid fa-briefcase-medical fa-2x" style="opacity: 0.4;"></i>
+                    <a asp-controller="Examination" asp-action="Index" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- BAŞLIK VE ANA BUTONLAR -->
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <h2 class="m-0 fw-bold text-dark">
+        @(isSahaEkibi ? "Saha Ekibi Paneli" : "Kontrol Paneli")
+    </h2>
+    <div class="d-flex gap-2">
+        @if (!isSahaEkibi)
+        {
+            <a asp-controller="Report" asp-action="Index" target="_blank" class="btn btn-danger shadow-sm">
+                <i class="fa-solid fa-file-pdf me-1"></i> Tüm Sistem Raporunu Al
+            </a>
+            <button type="button" class="btn btn-primary shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#ekleModal">
+                <i class="fa-solid fa-plus me-1"></i> Yeni Hayvan Ekle
+            </button>
+        }
+    </div>
+</div>
+
+<!-- İŞLEVSEL ALAN -->
+<div class="row g-4">
+    
+    @if (!isSahaEkibi)
+    {
+        <!-- SOL KOLON: KİŞİSEL AJANDA VE BİLDİRİMLER -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold m-0"><i class="fa-regular fa-calendar-check text-primary me-2"></i>Kişisel Ajandam</h5>
+                    <span class="badge bg-primary rounded-pill">Bugün: @DateTime.Now.ToString("dd MMM yyyy")</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        
+                        @if (ViewBag.Bildirimler != null)
+                        {
+                            foreach (var bildirim in ViewBag.Bildirimler)
+                            {
+                                <div class="list-group-item agenda-item py-3" id="@bildirim.Id">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <h6 class="mb-1 fw-bold text-dark bildirim-baslik">
+                                            <i class="fa-solid fa-circle text-@bildirim.Tip border border-light rounded-circle" style="font-size: 8px; margin-bottom: 2px;"></i> @bildirim.Baslik
+                                        </h6>
+                                        <div class="agenda-actions d-flex gap-1">
+                                            <button class="btn btn-outline-success border-0" onclick="ajandaIslem('@bildirim.Id', 'yapildi')" title="Yapıldı İşaretle"><i class="fa-solid fa-check"></i></button>
+                                            <button class="btn btn-outline-secondary border-0" onclick="ajandaIslem('@bildirim.Id', 'ertele')" title="Sonra Hatırlat"><i class="fa-regular fa-clock"></i></button>
+                                            <button class="btn btn-outline-danger border-0" onclick="ajandaIslem('@bildirim.Id', 'sil')" title="Sil"><i class="fa-solid fa-trash"></i></button>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 small text-muted ms-3 bildirim-detay">@bildirim.Detay</p>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                             <div class="list-group-item py-4 text-center text-muted">
+                                <i class="fa-regular fa-face-smile fa-2x mb-2 text-success opacity-50"></i>
+                                <p class="mb-0 small">Harika! Bekleyen hiçbir işiniz yok.</p>
+                            </div>
+                        }
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- SAĞ KOLON: HIZLI İŞLEMLER, KRİTİK DURUMLAR VE İHBARLAR -->
+    <div class="@(isSahaEkibi ? "col-12" : "col-lg-6")">
+        
+        @if (!isSahaEkibi)
+        {
+            <!-- HIZLI İŞLEMLER KARTI -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white border-0 pt-4 pb-2">
+                    <h5 class="fw-bold m-0"><i class="fa-solid fa-bolt text-warning me-2"></i>Hızlı İşlemler</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a asp-controller="Examination" asp-action="Index" class="btn btn-outline-secondary w-100 text-start p-3 shadow-sm rounded-3">
+                                <i class="fa-solid fa-stethoscope text-danger fs-4 mb-2 d-block"></i>
+                                <span class="fw-bold">Yeni Muayene</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="Adoption" asp-action="Index" class="btn btn-outline-secondary w-100 text-start p-3 shadow-sm rounded-3">
+                                <i class="fa-solid fa-file-signature text-primary fs-4 mb-2 d-block"></i>
+                                <span class="fw-bold">Sahiplendirme</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="Cage" asp-action="Index" class="btn btn-outline-secondary w-100 text-start p-3 shadow-sm rounded-3">
+                                <i class="fa-solid fa-border-all text-info fs-4 mb-2 d-block"></i>
+                                <span class="fw-bold">Kafes Yönetimi</span>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a asp-controller="Admin" asp-action="KisiselAjanda" class="btn btn-outline-secondary w-100 text-start p-3 shadow-sm rounded-3">
+                                <i class="fa-regular fa-calendar-days text-success fs-4 mb-2 d-block"></i>
+                                <span class="fw-bold">Kişisel Ajanda</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+       <!-- 1. KRİTİK DURUMLAR KARTI (Sadeleştirilmiş Liste) -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 pt-4 pb-2">
+        <h5 class="fw-bold m-0"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Kritik Durumlar</h5>
+    </div>
+    <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+            
+            <!-- Karantina Satırı -->
+            <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 text-dark rounded d-flex align-items-center justify-content-center me-3" style="width: 42px; height: 42px;">
+                        <i class="fa-solid fa-virus-slash fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-dark">Karantinadaki Hayvanlar</h6>
+                        <small class="text-muted">Ayrı odalarda izole edilenler</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fs-4 fw-bold text-dark">@ViewBag.KarantinaSayisi</span>
+                    <a asp-controller="Quarantine" asp-action="Index" class="btn btn-sm btn-light border text-primary rounded-circle shadow-sm" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;" title="Karantina Listesine Git">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+            </li>
+
+            <!-- Tedavi Satırı -->
+            <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 text-danger rounded d-flex align-items-center justify-content-center me-3" style="width: 42px; height: 42px;">
+                        <i class="fa-solid fa-syringe fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-dark">Tedavisi Süren Hayvanlar</h6>
+                        <small class="text-muted">Klinik müdahalesi devam edenler</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fs-4 fw-bold text-dark">@ViewBag.TedaviSayisi</span>
+                    <a asp-controller="Examination" asp-action="Index" class="btn btn-sm btn-light border text-primary rounded-circle shadow-sm" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;" title="Tedavi Listesine Git">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+            </li>
+
+        </ul>
+    </div>
+</div>
+        <!-- 2. AKTİF İHBARLAR LİSTESİ KARTI -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 pb-2 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-truck-fast text-warning me-2"></i>Aktif Saha İhbarları</h5>
+                <a asp-controller="Complaint" asp-action="Index" class="small text-decoration-none fw-bold">Tümünü Gör</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">İhbar No</th>
+                                <th>Tür / Konum</th>
+                                <th>Durum</th>
+                                <th class="text-end pe-3">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.AktifIhbarlar != null && ViewBag.AktifIhbarlar.Count > 0)
+                            {
+                                foreach (var ihbar in ViewBag.AktifIhbarlar)
+                                {
+                                    <tr>
+                                        <td class="ps-3"><span class="fw-bold text-dark">@ihbar.ComplaintNo</span></td>
+                                        <td>
+                                            <div class="fw-bold small">@ihbar.Type</div>
+                                            <small class="text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i>@ihbar.Location</small>
+                                        </td>
+                                        <td>
+                                            @if(ihbar.Status == "YENI") {
+                                                <span class="badge bg-danger">Yeni</span>
+                                            } else if(ihbar.Status == "EKIBE_ATANDI") {
+                                                <span class="badge bg-warning text-dark">Atandı</span>
+                                            } else {
+                                                <span class="badge bg-info text-dark">Sahada</span>
+                                            }
+                                        </td>
+                                        <td class="text-end pe-3">
+                                            <a asp-controller="Complaint" asp-action="Index" class="btn btn-sm btn-light border" title="İhbara Git">
+                                                <i class="fa-solid fa-chevron-right"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-muted">
+                                        <i class="fa-solid fa-check-circle text-success me-1"></i> Bekleyen aktif ihbar bulunmuyor.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@if (!isSahaEkibi)
+{
+    <!-- YENİ EKLE MODAL (GÜVENLİ & ZORUNLU ALANLAR EKLENDİ) -->
+    <div class="modal fade" id="ekleModal" tabindex="-1" aria-labelledby="ekleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="ekleModalLabel">Yeni Hayvan Kabul Formu</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body bg-light">
+                    <form asp-controller="Animal" asp-action="Ekle" method="post">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card shadow-sm mb-3 border-0">
+                                    <div class="card-header bg-primary text-white fw-bold">Temel Kimlik Bilgileri</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Tür <span class="text-danger">*</span></label>
+                                                <select name="SpeciesId" id="speciesSelect" class="form-select" onchange="loadBreeds()" required>
+                                                    <option value="">Seçiniz...</option>
+                                                    <option value="1">Köpek</option>
+                                                    <option value="2">Kedi</option>
+                                                    <option value="3">Kuş</option>
+                                                    <option value="4">Tavşan</option>
+                                                    <option value="5">Diğer</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Cinsiyet <span class="text-danger">*</span></label>
+                                                <select class="form-select" name="Sex" required>
+                                                    <option value="">Seçiniz...</option>
+                                                    <option value="BILINMIYOR">Bilinmiyor</option>
+                                                    <option value="ERKEK">Erkek</option>
+                                                    <option value="DISI">Dişi</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">İsim (Varsa)</label>
+                                            <input type="text" class="form-control" name="Name" placeholder="Örn: Karabaş">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Mikroçip Numarası</label>
+                                            <input type="text" class="form-control" name="MicrochipNo" placeholder="15 haneli çip numarası">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Küpe Numarası</label>
+                                            <input type="text" class="form-control" name="EarTag" placeholder="Örn: TR-123456">
+                                        </div>
+                                        
+                                        <!-- YENİ DİNAMİK IRK SEÇİM ALANI -->
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted small fw-bold">Irk Seçimi <span class="text-danger">*</span></label>
+                                            <select class="form-select select2-breed" name="NewBreed" id="breedSelect" style="width: 100%;" required>
+                                                <option value="">Önce tür seçiniz...</option>
+                                            </select>
+                                            <small class="text-muted d-block mt-2" style="font-size: 0.75rem;"><i class="fa-solid fa-circle-info text-primary"></i> Aradığınız ırk listede yoksa kutuya yazıp <strong>Enter</strong> tuşuna basarak anında ekleyebilirsiniz.</small>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Barınağa Geliş Tarihi <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" name="IntakeDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card shadow-sm border-0 mb-3">
+                                    <div class="card-header bg-danger text-white fw-bold">Sağlık ve Fiziksel Durum</div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Kilo (kg)</label>
+                                                <input type="number" step="0.01" class="form-control" name="WeightKg">
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Tahmini Yaş</label>
+                                                <input type="text" class="form-control" name="EstimatedAgeText" placeholder="Örn: 2 Aylık">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Renk <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control" name="Color" placeholder="Örn: Siyah Beyaz" required>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-bold text-muted small">Eşkal (Belirgin İzler)</label>
+                                                <input type="text" class="form-control" name="DistinctiveMarks" placeholder="Örn: Sağ kulağı kesik">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Klinik Sağlık Durumu <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="HealthStatus" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BILINMIYOR">Değerlendirilmedi / Bilinmiyor</option>
+                                                <option value="SAGLIKLI">Sağlıklı</option>
+                                                <option value="HAFIF_YARALI">Hafif Yaralı</option>
+                                                <option value="AGIR_YARALI">Ağır Yaralı</option>
+                                                <option value="TEDAVI_ALTINDA">Tedavi Altında (Hasta)</option>
+                                                <option value="KRONIK_HASTA">Kronik Hasta</option>
+                                                <option value="BULASICI_SUPHE">Bulaşıcı Şüphesi</option>
+                                                <option value="KARANTINA_GEREKLI">Karantina Gerekli</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label text-primary small fw-bold">Sistem Durumu <span class="text-danger">*</span></label>
+                                            <select name="MainStatus" class="form-select border-primary shadow-sm" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BARINAKTA">Sağlıklı / Barınakta</option>
+                                                <option value="TEDAVIDE">Tedavide</option>
+                                                <option value="KARANTINADA">Karantinada</option>
+                                                <option value="GOZLEMDE">Kontrol Altında</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Risk Seviyesi <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="RiskLevel" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="NORMAL">Normal</option>
+                                                <option value="DIKKAT">Dikkat Gerektirir</option>
+                                                <option value="TEHLIKELI">Tehlikeli / Saldırgan</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold text-muted small">Ek Notlar</label>
+                                            <textarea class="form-control" name="Notes" rows="2" placeholder="Sistem notları..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-white border-0 mt-2">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+                            <button type="submit" class="btn btn-success fw-bold shadow">Sisteme Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Select2 Kütüphanesi ve Yeni Irk JS Kodları -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .select2-container .select2-selection--single { height: 38px !important; border: 1px solid #ced4da; border-radius: 0.375rem; }
+        .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 38px !important; }
+        .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px !important; }
+    </style>
+    
+    <script>
+        // Sayfa yüklendiğinde Select2'yi başlat ve ilk ırkları getir
+        document.addEventListener("DOMContentLoaded", function() {
+            var checkJquery = setInterval(function() {
+                if (window.jQuery && window.jQuery.fn.select2) {
+                    clearInterval(checkJquery);
+                    
+                    $('#breedSelect').select2({
+                        dropdownParent: $('#ekleModal'),
+                        placeholder: "Arama yapın veya listeden seçin...",
+                        width: '100%',
+                        allowClear: true,
+                        tags: true // Enter'a basınca yeni ırk ekleme özelliği aktif
+                    });
+
+                    // Başlangıçta seçili olan türe (Köpek) ait ırkları doldur
+                    loadBreeds();
+                }
+            }, 100);
+        });
+
+        // Tür değiştiğinde çalışacak ve ırkları çekecek fonksiyon
+        function loadBreeds() {
+            var speciesId = document.getElementById('speciesSelect').value;
+            var breedSelect = $('#breedSelect');
+
+            // Kutuyu temizle
+            breedSelect.empty().append('<option value="">Seçiniz veya arayınız...</option>');
+
+            if (!speciesId) return;
+
+            // Controller'daki GetIrklarByTur metoduna istek atıyoruz
+            fetch('/Animal/GetIrklarByTur?speciesId=' + speciesId)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(function(item) {
+                        var newOption = new Option(item.text, item.id, false, false);
+                        breedSelect.append(newOption);
+                    });
+                    breedSelect.trigger('change');
+                })
+                .catch(err => console.error('Irk verileri çekilirken hata:', err));
+        }
+
+        function ajandaIslem(bildirimId, islemTipi) {
+            var bildirimKutusu = document.getElementById(bildirimId);
+            
+            fetch(`/Admin/AjandaIslemGuncelle?id=${bildirimId}&islem=${islemTipi}`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if(response.ok) {
+                    if(islemTipi === 'sil' || islemTipi === 'yapildi') {
+                        bildirimKutusu.style.opacity = '0';
+                        setTimeout(function() {
+                            bildirimKutusu.style.display = 'none';
+                            location.reload(); 
+                        }, 300);
+                    } else if(islemTipi === 'ertele') {
+                        bildirimKutusu.style.backgroundColor = '#fff3cd';
+                        setTimeout(function() {
+                            bildirimKutusu.style.opacity = '0';
+                            setTimeout(function() {
+                                bildirimKutusu.style.display = 'none';
+                            }, 300);
+                        }, 600);
+                    }
+                } else {
+                    alert("İşlem gerçekleştirilemedi.");
+                }
+            })
+            .catch(error => console.error('Hata:', error));
+        }
+    </script>
+}

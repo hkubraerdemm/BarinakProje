@@ -1,0 +1,170 @@
+@model List<dynamic>
+
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-scissors text-danger me-2"></i>Kısırlaştırma İşlemleri</h2>
+        <button type="button" class="btn btn-danger shadow-sm" data-bs-toggle="modal" data-bs-target="#islemEkleModal">
+            <i class="fa-solid fa-plus me-1"></i> Yeni İşlem Kaydı
+        </button>
+    </div>
+
+    <!-- Arama Alanı -->
+    <div class="card p-3 mb-4 shadow-sm border-0 bg-white">
+        <form asp-controller="Sterilization" asp-action="Index" method="get" class="row g-2">
+            <div class="col-md-10">
+                <input type="text" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Hayvan kodu, çip no veya isim ile ara...">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-secondary w-100">
+                    <i class="fa-solid fa-magnifying-glass"></i> Ara
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Veri Tablosu -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih</th><th>Hayvan Bilgisi</th><th>Cinsiyet</th><th>Hekim</th><th>Durum</th><th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null && Model.Count > 0)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-muted"><i class="fa-regular fa-calendar me-1"></i> @item.OpDate</td>
+                                <td>
+                                    <span class="badge bg-secondary me-1">@item.AnimalCode</span> 
+                                    <span class="fw-bold">@item.AnimalName</span>
+                                </td>
+                                <td>
+                                    @if(item.AnimalSex == "ERKEK") { <span><i class="fa-solid fa-mars text-primary"></i> Erkek</span> }
+                                    else if(item.AnimalSex == "DISI") { <span><i class="fa-solid fa-venus text-danger"></i> Dişi</span> }
+                                    else { <span><i class="fa-solid fa-genderless text-muted"></i> Bilinmiyor</span> }
+                                </td>
+                                <td><i class="fa-solid fa-user-doctor text-info me-1"></i> @item.VetName</td>
+                                <td>
+                                    @if(item.Status == "YAPILDI") { <span class="badge bg-success"><i class="fa-solid fa-check"></i> Tamamlandı</span> }
+                                    else if(item.Status == "PLANLANDI") { <span class="badge bg-warning text-dark"><i class="fa-regular fa-clock"></i> Planlandı</span> }
+                                    else if(item.Status == "IPTAL") { <span class="badge bg-danger"><i class="fa-solid fa-xmark"></i> İptal</span> }
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" title="Düzenle" data-bs-toggle="modal" data-bs-target="#duzenleModal_@item.Id">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DÜZENLEME MODALLARI -->
+@if(Model != null)
+{
+    @foreach (var item in Model)
+    {
+        <div class="modal fade" id="duzenleModal_@item.Id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <form asp-controller="Sterilization" asp-action="DuzenleKaydet" method="post" class="modal-content border-0 shadow-lg">
+                    <input type="hidden" name="Id" value="@item.Id" />
+                    <div class="modal-header bg-primary text-white p-3">
+                        <h5 class="modal-title fw-bold">Kaydı Düzenle: @item.AnimalName</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body bg-light p-4">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">İşlem Durumu</label>
+                            <select name="Status" class="form-select" onchange="toggleTarih(this)">
+                                <option value="PLANLANDI" selected="@(item.Status=="PLANLANDI")">Planlandı (Bekliyor)</option>
+                                <option value="YAPILDI" selected="@(item.Status=="YAPILDI")">Tamamlandı (Yapıldı)</option>
+                                <option value="IPTAL" selected="@(item.Status=="IPTAL")">İptal Edildi</option>
+                            </select>
+                        </div>
+                        <div class="mb-3 tarih-div" style="display:none;">
+                            <label class="form-label text-muted small fw-bold">Tarih Belirleyin</label>
+                            <input type="datetime-local" name="OperationDate" class="form-control" value="@item.OpDateRaw">
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-transparent border-0 mt-3 p-3">
+                        <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}
+
+<!-- YENİ İŞLEM EKLE MODALI -->
+<div class="modal fade" id="islemEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-controller="Sterilization" asp-action="Ekle" method="post" class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-danger text-white p-3">
+                <h5 class="modal-title fw-bold">Yeni Kısırlaştırma İşlemi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body bg-light p-4">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">İşlem Yapılacak Hayvan</label>
+                    <select name="AnimalId" id="animalSelect" required>
+                        <option value="">İsim, Çip veya Küpe No Yazın...</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Durum</label>
+                    <select name="Status" class="form-select border-primary shadow-sm" onchange="toggleTarih(this)" required>
+                        <option value="">Seçiniz...</option>
+                        <option value="YAPILDI">Tamamlandı (Operasyon Bitti)</option>
+                        <option value="PLANLANDI">Planlandı (İleri Tarihli)</option>
+                    </select>
+                </div>
+                <div class="mb-3 tarih-div" style="display:none;">
+                    <label class="form-label text-muted small fw-bold">Tarih Belirleyin</label>
+                    <input type="datetime-local" name="OperationDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")">
+                </div>
+            </div>
+            <div class="modal-footer bg-transparent border-0 mt-3 p-3">
+                <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                <button type="submit" class="btn btn-danger fw-bold px-4">Kaydı Tamamla</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    function toggleTarih(selectElement) {
+        let parent = selectElement.closest('.modal-body');
+        let tarihDiv = parent.querySelector('.tarih-div');
+        if (selectElement.value !== "") {
+            tarihDiv.style.display = 'block';
+        } else {
+            tarihDiv.style.display = 'none';
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        new TomSelect("#animalSelect", {
+            valueField: 'value',
+            labelField: 'text',
+            searchField: 'text',
+            load: function(query, callback) {
+                if (!query.length || query.length < 2) return callback();
+                fetch('/Sterilization/AraHayvanCanli?q=' + encodeURIComponent(query))
+                    .then(response => response.json())
+                    .then(json => callback(json)).catch(() => callback());
+            }
+        });
+    });
+</script>

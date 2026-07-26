@@ -1,0 +1,297 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş Yap | Ottimo Barınak Sistemi</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- GENEL AYARLAR --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        :root {
+            --dark-blue: #1b365d;
+            --gold-brown: #a87b51;
+            --light-bg: #f4f7f6;
+            --white: #ffffff;
+            --text-dark: #222222;
+            --text-muted: #666666;
+            --border-color: #e2e8f0;
+        }
+        
+        body { 
+            background-color: var(--light-bg); 
+            color: var(--text-dark);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- GİRİŞ KONTEYNERİ --- */
+        .login-wrapper {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background-color: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(27, 54, 93, 0.1);
+            overflow: hidden;
+            margin: 20px;
+        }
+
+        /* --- SOL TARAF: GÖRSEL VE MESAJ --- */
+        .login-image-side {
+            flex: 1;
+            background: linear-gradient(rgba(27, 54, 93, 0.85), rgba(27, 54, 93, 0.95)), url('https://images.unsplash.com/photo-1548199973-03cce0bbc87b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: var(--white);
+            position: relative;
+        }
+        
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-area i {
+            font-size: 32px;
+            color: var(--gold-brown);
+        }
+        .brand-area h2 {
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .quote-area {
+            margin-bottom: 20px;
+        }
+        .quote-area h3 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+        .quote-area p {
+            font-size: 15px;
+            color: #d1d5db;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* --- SAĞ TARAF: FORM --- */
+        .login-form-side {
+            flex: 1;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: var(--white);
+        }
+
+        .form-header {
+            margin-bottom: 35px;
+        }
+        .form-header h2 {
+            font-size: 28px;
+            color: var(--dark-blue);
+            margin-bottom: 10px;
+        }
+        .form-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Form Elemanları */
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 38px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .input-group input:focus {
+            border-color: var(--dark-blue);
+            box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1);
+        }
+
+        /* Ekstra Ayarlar (Şifremi Unuttum) */
+        .form-actions {
+            display: flex;
+            justify-content: flex-end; /* Tek kaldığı için sağa yasladık */
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 13px;
+        }
+        .forgot-password {
+            color: var(--dark-blue);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        /* Butonlar */
+        .btn-primary {
+            width: 100%;
+            background-color: var(--dark-blue);
+            color: var(--white);
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-bottom: 15px;
+        }
+        .btn-primary:hover {
+            background-color: #122540;
+        }
+
+        .btn-edevlet {
+            width: 100%;
+            background-color: #f8fafc;
+            color: var(--text-dark);
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-edevlet:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        /* Hata Mesajı Kutusu */
+        .error-box {
+            background-color: #fee2e2;
+            color: #dc2626;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Mobil Uyumluluk */
+        @@media (max-width: 768px) {
+            .login-wrapper {
+                flex-direction: column;
+                height: auto;
+                max-width: 400px;
+            }
+            .login-image-side {
+                padding: 40px 30px;
+            }
+            .quote-area h3 {
+                font-size: 24px;
+            }
+            .login-form-side {
+                padding: 40px 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-wrapper">
+        
+        <!-- Sol Taraf: Görsel ve Marka -->
+        <div class="login-image-side">
+            <div class="brand-area">
+                <i class="fas fa-paw"></i>
+                <h2>OTTIMO<br>HAYVAN BARINAĞI</h2>
+            </div>
+            <div class="quote-area">
+                <h3>Sevgiyle İyileştiriyor,<br>Güvenle Yaşatıyoruz.</h3>
+                <p>Can dostlarımızın sağlık kayıtlarına, randevularına ve tahlil sonuçlarına güvenle erişmek için sisteme giriş yapın.</p>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Giriş Formu -->
+        <div class="login-form-side">
+            <div class="form-header">
+                <h2>Hoş Geldiniz</h2>
+                <p>Devam etmek için lütfen bilgilerinizi girin.</p>
+            </div>
+
+            <!-- C# Tarafından Gelen Hata Mesajı Kontrolü -->
+            @if (ViewBag.Hata != null)
+            {
+                <div class="error-box">
+                    <i class="fas fa-circle-exclamation"></i>
+                    <span>@ViewBag.Hata</span>
+                </div>
+            }
+
+            <form asp-controller="Auth" asp-action="Login" method="post">
+                
+                <div class="input-group">
+                    <label for="email">E-Posta Adresi</label>
+                    <i class="fas fa-user"></i>
+                    <input type="email" id="email" name="email" placeholder="ornek@mail.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Şifre</label>
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <div class="form-actions">
+                    <a asp-controller="Auth" asp-action="ForgotPassword" class="forgot-password">Şifremi Unuttum</a>
+                </div>
+
+                <button type="submit" class="btn-primary">Giriş Yap</button>
+                
+            </form>
+        </div>
+
+    </div>
+
+</body>
+</html>

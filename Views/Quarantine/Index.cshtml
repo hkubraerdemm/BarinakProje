@@ -1,0 +1,87 @@
+@model List<dynamic>
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-danger">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>Karantina Listesi
+        </h2>
+        <button type="button" class="btn btn-danger shadow-sm" data-bs-toggle="modal" data-bs-target="#karantinaRaporModal">
+            <i class="fa-solid fa-print me-1"></i> Karantina Raporu Al
+        </button>
+    </div>
+
+    <div class="alert alert-danger shadow-sm border-0 mb-4">
+        <i class="fa-solid fa-circle-info me-2"></i> 
+        <strong>Riskli Durum Bildirimi:</strong> Bu listedeki hayvanlar bulaşıcı hastalık riski, özel izlem veya yeni giriş sebebiyle karantina altındadır. Lütfen temas kurarken koruyucu ekipman kullanın.
+    </div>
+
+    <div class="card shadow-sm border-0 border-top border-danger border-4">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Giriş Tarihi</th>
+                        <th>Kimlik No</th>
+                        <th>Hayvan Adı</th>
+                        <th>Tür / Irk</th>
+                        <th>Bulunduğu Bölme</th>
+                        <th>Sağlık Durumu / Risk</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if(Model != null && Model.Count > 0)
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-muted"><i class="fa-regular fa-calendar me-1"></i> @item.Date</td>
+                                <td><span class="badge bg-secondary">@item.Code</span></td>
+                                <td class="fw-bold text-dark">@item.Name</td>
+                                <td>@item.Species / @item.Breed</td>
+                                <td><span class="badge bg-dark bg-opacity-10 text-dark border"><i class="fa-solid fa-border-all me-1"></i> @item.Kennel</span></td>
+                                <td>
+                                    <span class="badge bg-danger mb-1 d-inline-block"><i class="fa-solid fa-notes-medical me-1"></i> @item.HealthStatus</span>
+                                    <br>
+                                    <span class="badge bg-warning text-dark d-inline-block"><i class="fa-solid fa-triangle-exclamation me-1"></i> @item.RiskLevel</span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="fa-solid fa-check-circle text-success fs-4 d-block mb-2"></i>
+                                Şu an sistemde karantinada bulunan hayvan yoktur.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Rapor Modal -->
+<div class="modal fade" id="karantinaRaporModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold">Karantina Listesi Raporu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe id="karantinaIframe" style="width: 100%; height: 600px; border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var karantinaModal = document.getElementById('karantinaRaporModal');
+    if (karantinaModal) {
+        karantinaModal.addEventListener('show.bs.modal', function () {
+            document.getElementById('karantinaIframe').src = '/Quarantine/Rapor';
+        });
+    }
+</script>

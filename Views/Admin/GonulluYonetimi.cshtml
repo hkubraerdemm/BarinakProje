@@ -1,0 +1,83 @@
+@model List<dynamic>
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-hands-holding-heart text-info me-2"></i>Gönüllü Yönetimi</h2>
+        <!-- Butona Modal Tetikleyici Özelliği Eklendi -->
+        <button type="button" class="btn btn-info text-white shadow-sm" data-bs-toggle="modal" data-bs-target="#gonulluEkleModal">
+            <i class="fa-solid fa-plus me-1"></i> Gönüllü Ekle
+        </button>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>İletişim</th>
+                        <th>Yetenekler / Uzmanlık</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var g in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@g.FullName</td>
+                            <td>
+                                <div><i class="fa-solid fa-phone fa-sm text-muted"></i> @g.Phone</div>
+                                <div class="small text-muted"><i class="fa-solid fa-envelope fa-sm"></i> @g.Email</div>
+                            </td>
+                            <td class="text-muted">@g.Skills</td>
+                            <td>
+                                @if(g.IsActive) { <span class="badge bg-success">Aktif</span> }
+                                else { <span class="badge bg-danger">Pasif</span> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- YENİ GÖNÜLLÜ EKLE MODALI -->
+<div class="modal fade" id="gonulluEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-info text-white p-3">
+                <h5 class="modal-title fw-bold">Yeni Gönüllü Kaydı</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <form asp-controller="Admin" asp-action="GonulluEkle" method="post" class="bg-light p-4">
+                <div class="modal-body p-0">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label text-muted small fw-bold">Ad Soyad</label>
+                            <input type="text" name="FullName" class="form-control" required placeholder="Örn: Ayşe Demir">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Telefon Numarası</label>
+                            <input type="tel" name="Phone" class="form-control" placeholder="05XX XXX XX XX">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">E-Posta Adresi</label>
+                            <input type="email" name="Email" class="form-control" placeholder="ornek@posta.com">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label text-muted small fw-bold">Yetenekler & Uzmanlık Alanları</label>
+                            <textarea name="Skills" class="form-control" rows="3" placeholder="Örn: Araç kullanabilir, sosyal medya yönetimi yapabilir, köpek eğitimi..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer bg-transparent border-0 mt-3 p-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-info text-white fw-bold px-4">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,202 @@
+@model Dictionary<string, int>
+@{
+    Layout = null; 
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Sistem Raporu - @DateTime.Now.ToString("dd.MM.yyyy")</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #f8f9fa; 
+            color: #212529; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            -webkit-print-color-adjust: exact; 
+            print-color-adjust: exact; 
+        }
+        .rapor-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 40px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+        }
+        .rapor-baslik { 
+            border-bottom: 3px solid #0d6efd; 
+            padding-bottom: 15px; 
+            margin-bottom: 30px; 
+        }
+        .istatistik-kutusu { 
+            border: 1px solid #e9ecef; 
+            padding: 15px; 
+            border-radius: 8px; 
+            text-align: center;
+            background-color: #f8f9fa;
+        }
+        .deger { font-size: 2.2rem; font-weight: 800; line-height: 1; margin-top: 5px; }
+        .tablo-baslik { font-size: 1.1rem; font-weight: bold; background-color: #e9ecef; padding: 10px; border-radius: 6px 6px 0 0; border-bottom: 2px solid #dee2e6; margin-bottom: 0; }
+        @@media print {
+            body { background-color: #fff; }
+            .rapor-container { box-shadow: none; padding: 0; }
+            .no-print { display: none !important; }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+
+    <div class="rapor-container mt-4 mb-4">
+        
+        <!-- YAZDIRMA İPTAL BUTONU (Sadece Ekranda Görünür) -->
+        <div class="text-end mb-3 no-print">
+            <button onclick="window.close()" class="btn btn-outline-danger btn-sm">Kapat</button>
+            <button onclick="window.print()" class="btn btn-primary btn-sm">Tekrar Yazdır</button>
+        </div>
+
+        <!-- Rapor Başlığı -->
+        <div class="d-flex justify-content-between align-items-end rapor-baslik">
+            <div>
+                <h1 class="fw-bold text-primary mb-1">Ottimo Barınak Sistemi</h1>
+                <h4 class="text-muted mb-0">Detaylı Tesis Durum Raporu</h4>
+            </div>
+            <div class="text-end">
+                <p class="mb-0 text-muted small">Rapor Tarihi</p>
+                <h5 class="fw-bold mb-0">@DateTime.Now.ToString("dd.MM.yyyy HH:mm")</h5>
+            </div>
+        </div>
+
+        <!-- 1. BÖLÜM: ÜST DÜZEY ÖZET -->
+        <div class="row g-3 mb-4">
+            <div class="col-3">
+                <div class="istatistik-kutusu border-primary border-opacity-25 bg-primary bg-opacity-10">
+                    <div class="text-primary fw-bold small text-uppercase">Toplam Hayvan</div>
+                    <div class="deger text-primary">@Model["ToplamHayvan"]</div>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="istatistik-kutusu border-success border-opacity-25 bg-success bg-opacity-10">
+                    <div class="text-success fw-bold small text-uppercase">Barınakta</div>
+                    <div class="deger text-success">@Model["Barinakta"]</div>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="istatistik-kutusu border-warning border-opacity-50 bg-warning bg-opacity-10">
+                    <div class="text-dark fw-bold small text-uppercase">Tedavide</div>
+                    <div class="deger text-dark">@Model["Tedavide"]</div>
+                </div>
+            </div>
+            <div class="col-3">
+                <div class="istatistik-kutusu border-danger border-opacity-25 bg-danger bg-opacity-10">
+                    <div class="text-danger fw-bold small text-uppercase">Karantinada</div>
+                    <div class="deger text-danger">@Model["Karantinada"]</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. BÖLÜM: DEMOGRAFİ VE İŞLEMLER -->
+        <div class="row mb-5">
+            <div class="col-md-6">
+                <h5 class="tablo-baslik">Demografik Dağılım</h5>
+                <table class="table table-bordered table-sm mb-0">
+                    <tbody>
+                        <tr><td class="w-50 text-muted">Köpek Mevcudu</td><td class="fw-bold text-end">@Model["Kopek"]</td></tr>
+                        <tr><td class="text-muted">Kedi Mevcudu</td><td class="fw-bold text-end">@Model["Kedi"]</td></tr>
+                        <tr><td class="text-muted">Diğer Türler</td><td class="fw-bold text-end">@Model["DigerTur"]</td></tr>
+                        <tr class="table-light"><td colspan="2"></td></tr>
+                        <tr><td class="text-muted">Erkek</td><td class="fw-bold text-end">@Model["Erkek"]</td></tr>
+                        <tr><td class="text-muted">Dişi</td><td class="fw-bold text-end">@Model["Disi"]</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h5 class="tablo-baslik">Tıbbi İşlem ve Kayıtlar</h5>
+                <table class="table table-bordered table-sm mb-0">
+                    <tbody>
+                        <tr><td class="w-50 text-muted">Bugüne Kadar Yapılan Muayene</td><td class="fw-bold text-end text-primary">@Model["ToplamMuayene"]</td></tr>
+                        <tr><td class="text-muted">Uygulanan Toplam Aşı</td><td class="fw-bold text-end text-primary">@Model["ToplamAsi"]</td></tr>
+                        <tr class="table-light"><td colspan="2"></td></tr>
+                        <tr><td class="text-muted">Bugüne Kadar Sahiplendirilen</td><td class="fw-bold text-end text-success">@Model["Sahiplendirilen"]</td></tr>
+                        <tr><td class="text-muted">Gözlem Altındakiler</td><td class="fw-bold text-end text-info">@Model["Gozlemde"]</td></tr>
+                        <tr><td class="text-muted">Vefat Kayıtları</td><td class="fw-bold text-end text-secondary">@Model["Vefat"]</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="page-break"></div> <!-- Yazdırırken Gerekirse İkinci Sayfaya Atar -->
+
+        <!-- 3. BÖLÜM: YAKLAŞAN AŞILAR -->
+        <h5 class="tablo-baslik bg-danger bg-opacity-10 border-danger border-opacity-25 text-danger"><i class="fa-solid fa-syringe"></i> Yaklaşan Aşılar (Önümüzdeki 15 Gün)</h5>
+        <table class="table table-bordered table-striped table-sm mb-4">
+            <thead class="table-light">
+                <tr>
+                    <th>Sistem Kodu</th>
+                    <th>Hayvan Adı</th>
+                    <th>Aşı Adı</th>
+                    <th>Planlanan Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.YaklasanAsilar != null && ViewBag.YaklasanAsilar.Count > 0)
+                {
+                    foreach (var asi in ViewBag.YaklasanAsilar)
+                    {
+                        <tr>
+                            <td><code>@asi.Code</code></td>
+                            <td class="fw-bold">@asi.Name</td>
+                            <td>@asi.Vaccine</td>
+                            <td class="text-danger fw-bold">@asi.Date</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-3">Önümüzdeki 15 gün için planlanmış aşı bulunmuyor.</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- 4. BÖLÜM: SON EKLENEN HAYVANLAR -->
+        <h5 class="tablo-baslik"><i class="fa-solid fa-clock-rotate-left"></i> Son Eklenen 10 Kayıt</h5>
+        <table class="table table-bordered table-striped table-sm mb-4">
+            <thead class="table-light">
+                <tr>
+                    <th>Sistem Kodu</th>
+                    <th>İsim</th>
+                    <th>Cinsiyet</th>
+                    <th>Durum</th>
+                    <th>Kayıt Tarihi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ViewBag.SonEklenenler != null && ViewBag.SonEklenenler.Count > 0)
+                {
+                    foreach (var h in ViewBag.SonEklenenler)
+                    {
+                        <tr>
+                            <td><code>@h.Code</code></td>
+                            <td class="fw-bold">@h.Name</td>
+                            <td>@h.Sex</td>
+                            <td>@h.Status</td>
+                            <td>@h.Date</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-3">Yakın zamanda eklenen kayıt bulunmuyor.</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Rapor Alt Bilgisi -->
+        <div class="text-center text-muted border-top pt-3 mt-4" style="font-size: 0.85rem;">
+            <p class="mb-0">Bu rapor Ottimo Barınak Sistemi otomasyonu tarafından oluşturulmuştur. <br> Gizli belge statüsündedir, kurum dışına çıkarılamaz.</p>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,186 @@
+
+@model List<dynamic>
+
+<!-- TomSelect CSS -->
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between mb-4">
+        <h2><i class="fa-solid fa-syringe text-danger"></i> Aşı Takvimi ve Kayıtları</h2>
+        <button type="button" class="btn btn-success shadow" data-bs-toggle="modal" data-bs-target="#asiEkleModal">
+            <i class="fa-solid fa-plus"></i> Yeni Aşı Kaydı
+        </button>
+    </div>
+
+    <!-- ARAMA ÇUBUĞU -->
+    <div class="card p-3 mb-4 shadow-sm border-0">
+        <form asp-action="Index" method="get" class="row g-2">
+            <div class="col-md-10">
+                <input type="text" name="search" class="form-control" placeholder="Hayvanın mikroçip veya küpe numarası ile ara..." value="@ViewBag.Search">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-magnifying-glass"></i> Ara</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLO -->
+    <table class="table table-hover align-middle shadow-sm bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Hayvan</th>
+                <th>Sistem Kodu</th>
+                <th>Aşı Adı</th>
+                <th>Uygulama</th>
+                <th>Sonraki Hatırlatma</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if(Model != null && Model.Count > 0)
+            {
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td>@v.Name</td>
+                        <td><span class="badge bg-secondary">@v.Code</span></td>
+                        <td>@v.Vaccine</td>
+                        <td>@v.Date</td>
+                        <td class="text-danger fw-bold">@v.Next</td>
+                        <td class="text-end">
+                            <form asp-controller="Vaccine" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@v.Id" />
+                                <input type="hidden" name="durum" value="YAPILDI" />
+                                <button type="submit" class="btn btn-sm btn-success" title="Yapıldı Olarak İşaretle">
+                                    <i class="fa-solid fa-check"></i> Yapıldı
+                                </button>
+                            </form>
+                            <form asp-controller="Vaccine" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@v.Id" />
+                                <input type="hidden" name="durum" value="IPTAL" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="İptal Et">
+                                    <i class="fa-solid fa-xmark"></i> İptal
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">Bekleyen aşı kaydı bulunamadı.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- YENİ AŞI EKLE MODAL -->
+<div class="modal fade" id="asiEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Yeni Aşı Girişi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Vaccine" asp-action="Ekle" method="post">
+                <div class="modal-body">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Aşı Yapılacak Hayvan</label>
+                        <select name="AnimalId" id="animalSelect" placeholder="İsim, Çip, Küpe veya Kod arayın..." required>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Aşı Adı</label>
+                        <div class="input-group">
+                            <select name="VaccineName" class="form-select" required>
+                                <option value="">Lütfen aşı seçiniz...</option>
+                                @if (ViewBag.AsiListesi != null)
+                                {
+                                    @foreach (var asi in (List<string>)ViewBag.AsiListesi)
+                                    {
+                                        <option value="@asi">@asi</option>
+                                    }
+                                }
+                            </select>
+                            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#yeniAsiTanimModal" title="Listede Olmayan Yeni Aşı Ekle">
+                                <i class="fa-solid fa-plus"></i> Yeni Aşı Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-bold small text-muted">Uygulama Tarihi</label>
+                            <input type="date" name="ApplicationDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label fw-bold small text-muted">Uygulama Sıklığı</label>
+                            <select name="Siklik" class="form-select" required>
+                                <option value="1">Yılda 1 Kez</option>
+                                <option value="3">3 Yılda 1 Kez</option>
+                                <option value="0.5">6 Ayda 1 Kez</option>
+                                <option value="0.25">3 Ayda 1 Kez</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Notlar</label>
+                        <textarea name="Notes" class="form-control" rows="2" placeholder="Varsa ek notlar..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-success fw-bold">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- YENİ AŞI TÜRÜ / ADI TANIMLAMA MODALI -->
+<div class="modal fade" id="yeniAsiTanimModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-syringe me-2"></i>Sisteme Yeni Aşı Tanımı Ekle</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Vaccine" asp-action="AsiTanimEkle" method="post">
+                <div class="modal-body bg-light p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Aşı Adı</label>
+                        <input type="text" class="form-control border-0 shadow-sm" name="YeniAsiAdi" required placeholder="Örn: Kuduz, Karma, Bordetella...">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-white">
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary fw-bold px-4 shadow-sm">Aşıyı Tanımla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- TomSelect Script -->
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.2.2/dist/js/tom-select.complete.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        new TomSelect("#animalSelect", {
+            valueField: 'value',
+            labelField: 'text',
+            searchField: 'text',
+            load: function(query, callback) {
+                if (!query.length || query.length < 2) return callback();
+                
+                fetch('/Vaccine/AraHayvanCanli?q=' + encodeURIComponent(query))
+                    .then(response => response.json())
+                    .then(json => callback(json))
+                    .catch(() => callback());
+            }
+        });
+    });
+</script>

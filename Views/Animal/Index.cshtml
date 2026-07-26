@@ -1,0 +1,395 @@
+@model List<dynamic>
+
+<div class="container-fluid mt-4">
+    
+    <!-- YENİ GÜNCELLENEN BAŞLIK ALANI -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="m-0"><i class="fa-solid fa-paw text-primary"></i> Tüm Hayvanlar</h2>
+            <!-- Küçük İstatistik Rozeti -->
+            <div class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-2 fs-6 rounded-pill shadow-sm">
+                <i class="fa-solid fa-list me-1"></i> Toplam Kayıt: @(Model?.Count ?? 0)
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#hayvanEkleModal">
+                <i class="fa-solid fa-plus"></i> Yeni Kayıt
+            </button>
+        </div>
+    </div>
+
+    <!-- CANLI ARAMA KUTUSU -->
+    <div class="card p-3 mb-4 shadow-sm border-0">
+        <input type="text" id="canliArama" class="form-control" placeholder="Canlı Arama: İsim, Çip, Küpe veya Kod yazın...">
+    </div>
+
+    <!-- TABLO -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sistem Kodu</th>
+                        <th>İsim</th>
+                        <th>Tür / Irk</th>
+                        <th>Cinsiyet</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="animalTableBody">
+                    @if(Model != null && Model.Count > 0)
+                    {
+                        @foreach (var a in Model)
+                        {
+                            <tr>
+                                <td><span class="badge bg-secondary">@a.Code</span></td>
+                                <td class="fw-bold">@a.Name</td>
+                                <td>@a.Species / @a.Breed</td>
+                                <td>
+                                    @if(a.Sex == "ERKEK") { <span><i class="fa-solid fa-mars text-primary"></i> Erkek</span> }
+                                    else if(a.Sex == "DISI") { <span><i class="fa-solid fa-venus text-danger"></i> Dişi</span> }
+                                    else { <span><i class="fa-solid fa-genderless text-muted"></i> Bilinmiyor</span> }
+                                </td>
+                                <td>
+                                    @switch ((string)a.Status)
+                                    {
+                                        case "BARINAKTA": <span class="badge bg-success"><i class="fa-solid fa-check-circle me-1"></i>Sağlıklı / Barınakta</span> break;
+                                        case "TEDAVIDE": <span class="badge bg-warning text-dark"><i class="fa-solid fa-stethoscope me-1"></i>Tedavide</span> break;
+                                        case "KARANTINADA": <span class="badge bg-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>Karantinada</span> break;
+                                        case "GOZLEMDE": <span class="badge bg-info text-dark"><i class="fa-solid fa-eye me-1"></i>Kontrol Altında</span> break;
+                                        case "VEFAT": <span class="badge bg-dark"><i class="fa-solid fa-skull me-1"></i>VEFAT</span> break;
+                                        default: <span class="badge bg-secondary">@a.Status</span> break;
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Animal" asp-action="Detay" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-eye"></i></a>
+                                    <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#duzenleModal_@a.Id">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DÜZENLEME MODALLARI -->
+@if(Model != null)
+{
+    @foreach (var a in Model)
+    {
+        <div class="modal fade" id="duzenleModal_@a.Id" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning">
+                        <h5 class="modal-title fw-bold">Düzenle: @a.Code</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form asp-controller="Animal" asp-action="DuzenleKaydet" method="post">
+                        <input type="hidden" name="Id" value="@a.Id" />
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">İsim</label>
+                                <input type="text" name="Name" class="form-control" value="@a.Name">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Durum</label>
+                                <select name="MainStatus" id="editStatusSelect_@a.Id" class="form-select" onchange="olumSebebiKontrol('@a.Id')">
+                                    <option value="BARINAKTA" selected="@(a.Status == "BARINAKTA")">Sağlıklı / Barınakta</option>
+                                    <option value="TEDAVIDE" selected="@(a.Status == "TEDAVIDE")">Tedavide</option>
+                                    <option value="KARANTINADA" selected="@(a.Status == "KARANTINADA")">Karantinada</option>
+                                    <option value="GOZLEMDE" selected="@(a.Status == "GOZLEMDE")">Kontrol Altında</option>
+                                    <option value="VEFAT" selected="@((string)a.Status == "VEFAT")">Öldü</option>
+                                </select>
+                            </div>
+
+                            <!-- Ölüm Sebebi Kutusu -->
+                            <div class="mb-3" id="deathReasonDiv_@a.Id" style="display: @((string)a.Status == "VEFAT" ? "block" : "none");">
+                                <label class="form-label fw-bold text-danger">Ölüm Sebebi</label>
+                                <textarea class="form-control border-danger" name="DeathReason" id="deathReasonInput_@a.Id" rows="2" placeholder="Lütfen ölüm sebebini detaylıca belirtin..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success fw-bold">Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<!-- YENİ HAYVAN EKLE MODALI -->
+<div class="modal fade" id="hayvanEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white p-3">
+                <h5 class="modal-title fw-bold">Yeni Hayvan Kabul Formu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            
+            <form asp-controller="Animal" asp-action="Ekle" method="post" class="bg-light p-4">
+                <div class="modal-body p-0">
+                    <div class="row g-4">
+                        
+                        <!-- SOL KOLON: Temel Kimlik Bilgileri -->
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100 rounded-3 overflow-hidden">
+                                <div class="bg-primary text-white fw-bold px-3 py-3">
+                                    Temel Kimlik Bilgileri
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Tür <span class="text-danger">*</span></label>
+                                            <select name="SpeciesId" id="speciesSelect" class="form-select" onchange="loadBreeds()" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="1">Köpek</option>
+                                                <option value="2">Kedi</option>
+                                                <option value="3">Kuş</option>
+                                                <option value="4">Tavşan</option>
+                                                <option value="5">Diğer</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Cinsiyet <span class="text-danger">*</span></label>
+                                            <select name="Sex" class="form-select" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BILINMIYOR">Bilinmiyor</option>
+                                                <option value="ERKEK">Erkek</option>
+                                                <option value="DISI">Dişi</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small fw-bold">İsim (Varsa)</label>
+                                        <input type="text" name="Name" class="form-control" placeholder="Örn: Karabaş">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small fw-bold">Mikroçip Numarası</label>
+                                        <input type="text" name="MicrochipNo" class="form-control" placeholder="15 haneli çip numarası">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small fw-bold">Küpe Numarası</label>
+                                        <input type="text" name="EarTag" class="form-control" placeholder="Örn: TR-123456">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small fw-bold">Irk Seçimi <span class="text-danger">*</span></label>
+                                        <select class="form-select select2-breed" name="NewBreed" id="breedSelect" style="width: 100%;" required>
+                                            <option value="">Önce tür seçiniz...</option>
+                                        </select>
+                                        <small class="text-muted d-block mt-2" style="font-size: 0.75rem;"><i class="fa-solid fa-circle-info text-primary"></i> Aradığınız ırk listede yoksa kutuya yazıp <strong>Enter</strong> tuşuna basarak anında ekleyebilirsiniz.</small>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label text-muted small fw-bold">Barınağa Geliş Tarihi <span class="text-danger">*</span></label>
+                                        <input type="date" name="IntakeDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SAĞ KOLON: Sağlık ve Fiziksel Durum -->
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm h-100 rounded-3 overflow-hidden">
+                                <div class="bg-danger text-white fw-bold px-3 py-3">
+                                    Sağlık ve Fiziksel Durum
+                                </div>
+                                <div class="card-body p-4">
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Kilo (kg)</label>
+                                            <input type="number" step="0.1" name="Weight" class="form-control" placeholder="Örn: 12.5">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Tahmini Yaş</label>
+                                            <input type="text" name="EstimatedAge" class="form-control" placeholder="Örn: 2 Aylık">
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Renk <span class="text-danger">*</span></label>
+                                            <input type="text" name="Color" class="form-control" placeholder="Örn: Siyah Beyaz" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Eşkal (Belirgin İzler)</label>
+                                            <input type="text" name="DistinctiveMarks" class="form-control" placeholder="Örn: Sağ kulağı kesik">
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label text-muted small fw-bold">Klinik Sağlık <span class="text-danger">*</span></label>
+                                            <select name="HealthStatus" class="form-select" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BILINMIYOR">Değerlendirilmedi / Bilinmiyor</option>
+                                                <option value="SAGLIKLI">Sağlıklı</option>
+                                                <option value="HAFIF_YARALI">Hafif Yaralı</option>
+                                                <option value="AGIR_YARALI">Ağır Yaralı</option>
+                                                <option value="TEDAVI_ALTINDA">Tedavi Altında (Hasta)</option>
+                                                <option value="KRONIK_HASTA">Kronik Hasta</option>
+                                                <option value="BULASICI_SUPHE">Bulaşıcı Şüphesi</option>
+                                                <option value="KARANTINA_GEREKLI">Karantina Gerekli</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label text-primary small fw-bold">Sistem Durumu <span class="text-danger">*</span></label>
+                                            <select name="MainStatus" class="form-select border-primary shadow-sm" required>
+                                                <option value="">Seçiniz...</option>
+                                                <option value="BARINAKTA">Sağlıklı / Barınakta</option>
+                                                <option value="TEDAVIDE">Tedavide</option>
+                                                <option value="KARANTINADA">Karantinada</option>
+                                                <option value="GOZLEMDE">Kontrol Altında</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small fw-bold">Risk Seviyesi <span class="text-danger">*</span></label>
+                                        <select name="RiskLevel" class="form-select" required>
+                                            <option value="">Seçiniz...</option>
+                                            <option value="NORMAL">Normal</option>
+                                            <option value="ORTA">Orta Riskli</option>
+                                            <option value="YUKSEK">Yüksek Riskli</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="form-label text-muted small fw-bold">Ek Notlar</label>
+                                        <textarea name="Notes" class="form-control" rows="5" placeholder="Sistem notları..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                
+                <div class="modal-footer bg-transparent border-0 mt-3 p-0 d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary px-4 bg-white shadow-sm" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-success fw-bold px-4 shadow-sm" style="background-color: #198754;">Sisteme Kaydet</button>
+                </div>
+            </form>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Select2 Kütüphanesi ve Stil Tanımları -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container .select2-selection--single { height: 38px !important; border: 1px solid #ced4da; border-radius: 0.375rem; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 38px !important; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px !important; }
+</style>
+
+<script>
+    // Sayfa yüklendiğinde Select2'yi "tags" özelliğiyle başlat
+    document.addEventListener("DOMContentLoaded", function() {
+        var checkJquery = setInterval(function() {
+            if (window.jQuery && window.jQuery.fn.select2) {
+                clearInterval(checkJquery);
+                
+                $('#breedSelect').select2({
+                    dropdownParent: $('#hayvanEkleModal'),
+                    placeholder: "Arama yapın veya listeden seçin...",
+                    width: '100%',
+                    allowClear: true,
+                    tags: true
+                });
+            }
+        }, 100);
+    });
+
+    // Tür seçimi değiştiğinde çalışacak AJAX fonksiyonu
+    function loadBreeds() {
+        var speciesId = document.getElementById('speciesSelect').value;
+        var breedSelect = $('#breedSelect');
+
+        breedSelect.empty().append('<option value="">Seçiniz veya arayınız...</option>');
+
+        if (!speciesId) return;
+
+        fetch('/Animal/GetIrklarByTur?speciesId=' + speciesId)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(function(item) {
+                    var newOption = new Option(item.text, item.id, false, false);
+                    breedSelect.append(newOption);
+                });
+                breedSelect.trigger('change');
+            })
+            .catch(err => console.error('Irk verileri çekilirken hata oluştu:', err));
+    }
+
+    // Ölüm Sebebi Göster/Gizle Fonksiyonu
+    function olumSebebiKontrol(id) {
+        var statusSelect = document.getElementById('editStatusSelect_' + id);
+        var deathReasonDiv = document.getElementById('deathReasonDiv_' + id);
+        var deathReasonInput = document.getElementById('deathReasonInput_' + id);
+
+        if (statusSelect.value === 'VEFAT') {
+            deathReasonDiv.style.display = 'block';
+            deathReasonInput.required = true;
+        } else {
+            deathReasonDiv.style.display = 'none';
+            deathReasonInput.required = false;
+            deathReasonInput.value = ''; 
+        }
+    }
+
+    // Canlı Arama Fonksiyonu
+    document.getElementById('canliArama').addEventListener('input', function() {
+        const query = this.value;
+        const tbody = document.getElementById('animalTableBody');
+        
+        if (query.length < 2) return; 
+
+        fetch('/Animal/AraHayvanCanli?q=' + encodeURIComponent(query))
+            .then(response => response.json())
+            .then(data => {
+                tbody.innerHTML = '';
+                data.forEach(a => {
+                    let sexIcon = '';
+                    if(a.sex === "ERKEK") {
+                        sexIcon = '<span><i class="fa-solid fa-mars text-primary"></i> Erkek</span>';
+                    } else if(a.sex === "DISI") {
+                        sexIcon = '<span><i class="fa-solid fa-venus text-danger"></i> Dişi</span>';
+                    } else {
+                        sexIcon = '<span><i class="fa-solid fa-genderless text-muted"></i> Bilinmiyor</span>';
+                    }
+
+                    let statusBadge = '';
+                    switch (a.status) {
+                        case "BARINAKTA": statusBadge = '<span class="badge bg-success"><i class="fa-solid fa-check-circle me-1"></i>Sağlıklı / Barınakta</span>'; break;
+                        case "TEDAVIDE": statusBadge = '<span class="badge bg-warning text-dark"><i class="fa-solid fa-stethoscope me-1"></i>Tedavide</span>'; break;
+                        case "KARANTINADA": statusBadge = '<span class="badge bg-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i>Karantinada</span>'; break;
+                        case "GOZLEMDE": statusBadge = '<span class="badge bg-info text-dark"><i class="fa-solid fa-eye me-1"></i>Kontrol Altında</span>'; break;
+                        case "VEFAT": statusBadge = '<span class="badge bg-dark"><i class="fa-solid fa-skull me-1"></i>Öldü</span>'; break;
+                        default: statusBadge = `<span class="badge bg-secondary">${a.status}</span>`; break;
+                    }
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><span class="badge bg-secondary">${a.code}</span></td>
+                            <td class="fw-bold">${a.name}</td>
+                            <td>${a.species} / ${a.breed}</td>
+                            <td>${sexIcon}</td>
+                            <td>${statusBadge}</td>
+                            <td class="text-end">
+                                <a href="/Animal/Detay/${a.id}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-eye"></i></a>
+                                <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#duzenleModal_${a.id}">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            });
+    });
+</script>

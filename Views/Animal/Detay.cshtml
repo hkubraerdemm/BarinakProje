@@ -1,0 +1,306 @@
+@model dynamic
+
+<div class="container-fluid mt-4">
+    
+    <!-- Üst Başlık ve Geri Dön Butonu -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-controller="Animal" asp-action="Index" class="btn btn-outline-secondary rounded-circle" title="Listeye Dön">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h3 class="mb-0 fw-bold">
+                <i class="fa-solid fa-address-card text-primary me-2"></i> Hayvan Profil Kartı
+            </h3>
+        </div>
+        
+        <div class="fs-5">
+            <!-- Durum Etiketi -->
+            @switch ((string)Model.Status)
+            {
+                case "BARINAKTA": <span class="badge bg-success shadow-sm px-3 py-2"><i class="fa-solid fa-check-circle me-1"></i>Sağlıklı / Barınakta</span> break;
+                case "TEDAVIDE": <span class="badge bg-warning text-dark shadow-sm px-3 py-2"><i class="fa-solid fa-stethoscope me-1"></i>Tedavide</span> break;
+                case "KARANTINADA": <span class="badge bg-danger shadow-sm px-3 py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i>Karantinada</span> break;
+                case "GOZLEMDE": <span class="badge bg-info text-dark shadow-sm px-3 py-2"><i class="fa-solid fa-eye me-1"></i>Kontrol Altında</span> break;
+                default: <span class="badge bg-secondary shadow-sm px-3 py-2">@Model.Status</span> break;
+            }
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- SOL KOLON: Temel Kimlik -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-dark text-white fw-bold py-3">
+                    <i class="fa-solid fa-paw me-2"></i> Kimlik Bilgileri
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4 mt-2">
+                        <!-- Cinsiyete göre ikon değişimi -->
+                        @if(Model.Sex == "ERKEK") {
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                                <i class="fa-solid fa-mars"></i>
+                            </div>
+                        } else if(Model.Sex == "DISI") {
+                            <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                                <i class="fa-solid fa-venus"></i>
+                            </div>
+                        } else {
+                            <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                                <i class="fa-solid fa-genderless"></i>
+                            </div>
+                        }
+                        <h4 class="fw-bold mb-1">@Model.Name</h4>
+                        <span class="text-muted small">Kayıt Kodu: @Model.Code</span>
+                    </div>
+
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted fw-bold">Tür:</span>
+                            <span>@Model.Species</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted fw-bold">Irk:</span>
+                            <span>@Model.Breed</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted fw-bold">Cinsiyet:</span>
+                            <span>@Model.Sex</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <span class="text-muted fw-bold">Geliş Tarihi:</span>
+                            <span>@Model.CreatedAt</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORTA KOLON: Sağlık ve İzleme -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-danger text-white fw-bold py-3">
+                    <i class="fa-solid fa-notes-medical me-2"></i> Sağlık & Takip Verileri
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="text-muted small fw-bold text-uppercase d-block mb-1">Mikroçip Numarası</label>
+                        <div class="fs-5">
+                            @if(Model.MicrochipNo != "Yok") {
+                                <i class="fa-solid fa-microchip text-primary me-2"></i> @Model.MicrochipNo
+                            } else {
+                                <span class="text-muted"><i class="fa-solid fa-circle-xmark me-1"></i> Çip Kaydı Yok</span>
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="text-muted small fw-bold text-uppercase d-block mb-1">Küpe Numarası</label>
+                        <div class="fs-5">
+                            @if(Model.EarTag != "Yok") {
+                                <i class="fa-solid fa-tag text-warning me-2"></i> @Model.EarTag
+                            } else {
+                                <span class="text-muted"><i class="fa-solid fa-circle-xmark me-1"></i> Küpe Kaydı Yok</span>
+                            }
+                        </div>
+                    </div>
+
+                    <hr class="text-muted">
+
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <label class="text-muted small fw-bold text-uppercase d-block mb-1">Sağlık Durumu</label>
+                            <span class="fw-bold text-dark">@Model.HealthStatus</span>
+                        </div>
+                        <div class="col-6">
+                            <label class="text-muted small fw-bold text-uppercase d-block mb-1">Risk Seviyesi</label>
+                            @if(Model.RiskLevel == "YUKSEK") {
+                                <span class="badge bg-danger">Yüksek Risk</span>
+                            } else if(Model.RiskLevel == "ORTA") {
+                                <span class="badge bg-warning text-dark">Orta Risk</span>
+                            } else {
+                                <span class="badge bg-success">Normal</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- YENİ: SAĞLIK GEÇMİŞİ BUTONU -->
+                    <button type="button" class="btn btn-outline-danger w-100 fw-bold" onclick="saglikGecmisiGetir(@Model.Id)">
+                        <i class="fa-solid fa-file-medical me-2"></i> Tüm Sağlık Geçmişini Gör
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ KOLON: Notlar ve Geçmiş -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100 bg-light">
+                <div class="card-header bg-secondary text-white fw-bold py-3">
+                    <i class="fa-solid fa-book-open me-2"></i> Ek Notlar
+                </div>
+                <div class="card-body p-4">
+                    <p class="mb-0" style="white-space: pre-line; line-height: 1.6;">@Model.Notes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SAĞLIK GEÇMİŞİ MODALI -->
+<div class="modal fade" id="saglikGecmisiModal" tabindex="-1" aria-labelledby="saglikGecmisiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="saglikGecmisiModalLabel">
+                    <i class="fa-solid fa-notes-medical me-2"></i> Sağlık Geçmişi: @Model.Name
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body bg-light">
+                <!-- Sekme Başlıkları -->
+                <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-bold text-dark" id="muayene-tab" data-bs-toggle="tab" data-bs-target="#muayene-tab-pane" type="button" role="tab" aria-controls="muayene-tab-pane" aria-selected="true">Muayeneler</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold text-dark" id="asi-tab" data-bs-toggle="tab" data-bs-target="#asi-tab-pane" type="button" role="tab" aria-controls="asi-tab-pane" aria-selected="false">Aşılar</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-bold text-dark" id="operasyon-tab" data-bs-toggle="tab" data-bs-target="#operasyon-tab-pane" type="button" role="tab" aria-controls="operasyon-tab-pane" aria-selected="false">Operasyonlar</button>
+                    </li>
+                </ul>
+                
+                <!-- Sekme İçerikleri -->
+                <div class="tab-content" id="myTabContent">
+                    <!-- Muayeneler Tablosu -->
+                    <div class="tab-pane fade show active" id="muayene-tab-pane" role="tabpanel" aria-labelledby="muayene-tab" tabindex="0">
+                        <div class="table-responsive bg-white rounded shadow-sm border">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Teşhis</th>
+                                        <th>Sonraki Kontrol</th>
+                                        <th>Notlar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="muayeneTableBody">
+                                    <tr><td colspan="4" class="text-center text-muted py-3">Yükleniyor...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Aşılar Tablosu -->
+                    <div class="tab-pane fade" id="asi-tab-pane" role="tabpanel" aria-labelledby="asi-tab" tabindex="0">
+                        <div class="table-responsive bg-white rounded shadow-sm border">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Aşı Adı</th>
+                                        <th>Gelecek Aşı</th>
+                                        <th>Notlar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="asiTableBody">
+                                    <tr><td colspan="4" class="text-center text-muted py-3">Yükleniyor...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Operasyonlar Tablosu -->
+                    <div class="tab-pane fade" id="operasyon-tab-pane" role="tabpanel" aria-labelledby="operasyon-tab" tabindex="0">
+                        <div class="table-responsive bg-white rounded shadow-sm border">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Durum</th>
+                                        <th>Notlar</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="operasyonTableBody">
+                                    <tr><td colspan="3" class="text-center text-muted py-3">Yükleniyor...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function saglikGecmisiGetir(hayvanId) {
+        // Modalı göster
+        var modal = new bootstrap.Modal(document.getElementById('saglikGecmisiModal'));
+        modal.show();
+
+        // AJAX ile verileri çek
+        fetch('/Animal/GetSaglikGecmisi?id=' + hayvanId)
+            .then(response => response.json())
+            .then(data => {
+                // Muayeneleri doldur
+                let muayeneHtml = '';
+                if (data.muayeneler && data.muayeneler.length > 0) {
+                    data.muayeneler.forEach(m => {
+                        muayeneHtml += `<tr>
+                            <td>${m.tarih}</td>
+                            <td class="fw-bold">${m.teshis}</td>
+                            <td>${m.sonrakiKontrol}</td>
+                            <td class="small">${m.notlar}</td>
+                        </tr>`;
+                    });
+                } else {
+                    muayeneHtml = '<tr><td colspan="4" class="text-center text-muted py-3">Geçmiş muayene kaydı bulunmuyor.</td></tr>';
+                }
+                document.getElementById('muayeneTableBody').innerHTML = muayeneHtml;
+
+                // Aşıları doldur
+                let asiHtml = '';
+                if (data.asilar && data.asilar.length > 0) {
+                    data.asilar.forEach(a => {
+                        asiHtml += `<tr>
+                            <td>${a.uygulamaTarihi}</td>
+                            <td class="fw-bold">${a.asiAdi}</td>
+                            <td>${a.gelecekAsiTarihi}</td>
+                            <td class="small">${a.notlar}</td>
+                        </tr>`;
+                    });
+                } else {
+                    asiHtml = '<tr><td colspan="4" class="text-center text-muted py-3">Geçmiş aşı kaydı bulunmuyor.</td></tr>';
+                }
+                document.getElementById('asiTableBody').innerHTML = asiHtml;
+
+                // Operasyonları doldur
+                let operasyonHtml = '';
+                if (data.operasyonlar && data.operasyonlar.length > 0) {
+                    data.operasyonlar.forEach(o => {
+                        let durumBadge = o.durum === 'YAPILDI' ? '<span class="badge bg-success">Yapıldı</span>' : 
+                                         o.durum === 'PLANLANDI' ? '<span class="badge bg-warning text-dark">Planlandı</span>' : 
+                                         `<span class="badge bg-secondary">${o.durum}</span>`;
+                        operasyonHtml += `<tr>
+                            <td>${o.tarih}</td>
+                            <td>${durumBadge}</td>
+                            <td class="small">${o.notlar}</td>
+                        </tr>`;
+                    });
+                } else {
+                    operasyonHtml = '<tr><td colspan="3" class="text-center text-muted py-3">Geçmiş operasyon kaydı bulunmuyor.</td></tr>';
+                }
+                document.getElementById('operasyonTableBody').innerHTML = operasyonHtml;
+            })
+            .catch(error => {
+                console.error('Sağlık geçmişi çekilirken hata:', error);
+                let errorMsg = '<tr><td colspan="4" class="text-center text-danger py-3">Veriler yüklenirken bir hata oluştu.</td></tr>';
+                document.getElementById('muayeneTableBody').innerHTML = errorMsg;
+                document.getElementById('asiTableBody').innerHTML = errorMsg;
+                document.getElementById('operasyonTableBody').innerHTML = errorMsg;
+            });
+    }
+</script>

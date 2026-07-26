@@ -1,0 +1,273 @@
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-regular fa-calendar-days text-warning me-2"></i>Kişisel Ajanda & Takvim</h2>
+        <div class="d-flex align-items-center gap-3">
+            <div class="d-flex gap-3 text-muted small fw-bold me-3">
+                <span><i class="fa-solid fa-circle text-danger me-1"></i> Yaklaşan</span>
+                <span><i class="fa-solid fa-circle text-primary me-1"></i> Planlanan</span>
+                <span><i class="fa-solid fa-circle text-secondary me-1"></i> Geçmiş / Tamamlanan</span>
+            </div>
+            <!-- Rapor Alma Butonu -->
+            <button class="btn btn-outline-dark fw-bold shadow-sm" onclick="bugununRaporunuAl()">
+                <i class="fa-solid fa-print me-1"></i> Bugünün Raporu
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-5 d-print-none">
+        <div class="card-body p-4">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- YENİ ETKİNLİK EKLE MODALI -->
+<div class="modal fade" id="etkinlikEkleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white p-3">
+                <h5 class="modal-title fw-bold">Yeni Etkinlik Planla</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Seçili Tarih</label>
+                    <input type="text" id="eventDateDisplay" class="form-control" readonly disabled>
+                    <input type="hidden" id="eventDate">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Etkinlik / Görev Adı</label>
+                    <input type="text" id="eventTitle" class="form-control" placeholder="Örn: Toplantı, ameliyat, kontrol..." required>
+                </div>
+            </div>
+            <div class="modal-footer bg-transparent border-0 mt-2 p-3 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary px-4 bg-white" data-bs-dismiss="modal">İptal</button>
+                <button type="button" id="btnSaveEvent" class="btn btn-primary fw-bold px-4">Takvime Ekle</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ETKİNLİK DÜZENLE / İŞLEM MODALI (YENİ EKLENDİ) -->
+<div class="modal fade" id="etkinlikDuzenleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-warning text-dark p-3">
+                <h5 class="modal-title fw-bold">Etkinlik Detayları & Düzenleme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 bg-light">
+                <input type="hidden" id="editEventId">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Tarih</label>
+                    <input type="date" id="editEventDate" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Etkinlik / Görev Adı</label>
+                    <input type="text" id="editEventTitle" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer bg-transparent border-0 mt-2 p-3 d-flex justify-content-between gap-2">
+                <div>
+                    <button type="button" id="btnCompleteEvent" class="btn btn-success fw-bold text-white shadow-sm" title="Tamamlandı Olarak İşaretle"><i class="fa-solid fa-check"></i> Yapıldı</button>
+                    <button type="button" id="btnDeleteEvent" class="btn btn-danger fw-bold shadow-sm" title="Takvimden Sil"><i class="fa-solid fa-trash"></i> Sil</button>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-outline-secondary px-3 bg-white" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" id="btnUpdateEvent" class="btn btn-warning fw-bold px-4 shadow-sm">Güncelle</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- GÜNLÜK RAPOR MODALI -->
+<div class="modal fade" id="raporModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-bottom-0 p-4">
+                <h4 class="modal-title fw-bold" id="raporBaslik">Günlük Ajanda Raporu</h4>
+                <button type="button" class="btn-close d-print-none" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 pt-0" id="raporIcerik">
+                <!-- Rapor içeriği JS ile buraya yüklenecek -->
+            </div>
+            <div class="modal-footer bg-light border-0 p-3 d-print-none">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                <button type="button" class="btn btn-dark fw-bold" onclick="window.print()"><i class="fa-solid fa-print me-1"></i> Yazdır</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FullCalendar Kütüphaneleri -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@fullcalendar/core@6.1.10/locales/tr.global.min.js"></script>
+
+<script>
+    var calendar;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            locale: 'tr', 
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,listWeek'
+            },
+            events: '/Admin/AjandaEtkinlikleriGetir',
+            
+            // BOŞ BİR GÜNE TIKLANDIĞINDA EKLEME MODALI AÇILIR
+            dateClick: function(info) {
+                document.getElementById('eventDate').value = info.dateStr;
+                var parts = info.dateStr.split('-');
+                document.getElementById('eventDateDisplay').value = parts[2] + "." + parts[1] + "." + parts[0];
+                
+                var myModal = new bootstrap.Modal(document.getElementById('etkinlikEkleModal'));
+                myModal.show();
+            },
+            
+            // MEVCUT BİR ETKİNLİĞE TIKLANDIĞINDA DÜZENLEME MODALI AÇILIR
+            eventClick: function(info) {
+                var eventObj = info.event;
+                
+                document.getElementById('editEventId').value = eventObj.id;
+                
+                // Tamamlandı yazısını ayıklıyoruz ki input temiz gelsin
+                var rawTitle = eventObj.title.replace('[Tamamlandı] ', '');
+                document.getElementById('editEventTitle').value = rawTitle;
+                
+                // Tarihi "yyyy-MM-dd" formatında kırpıp Date Input'a veriyoruz
+                var dateStr = eventObj.startStr;
+                if(dateStr.includes('T')) {
+                    dateStr = dateStr.split('T')[0];
+                }
+                document.getElementById('editEventDate').value = dateStr;
+                
+                var myModal = new bootstrap.Modal(document.getElementById('etkinlikDuzenleModal'));
+                myModal.show();
+            }
+        });
+        
+        calendar.render();
+
+        // EKLEME İŞLEMİ
+        document.getElementById('btnSaveEvent').addEventListener('click', function() {
+            var title = document.getElementById('eventTitle').value.trim();
+            var date = document.getElementById('eventDate').value;
+            
+            if (title) {
+                fetch('/Admin/EtkinlikKaydet?baslik=' + encodeURIComponent(title) + '&tarih=' + date, {
+                    method: 'POST'
+                }).then(function() {
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('etkinlikEkleModal'));
+                    modal.hide();
+                    document.getElementById('eventTitle').value = '';
+                    calendar.refetchEvents();
+                });
+            }
+        });
+
+        // GÜNCELLEME İŞLEMİ (YENİ)
+        document.getElementById('btnUpdateEvent').addEventListener('click', function() {
+            var id = document.getElementById('editEventId').value;
+            var title = document.getElementById('editEventTitle').value.trim();
+            var date = document.getElementById('editEventDate').value;
+            
+            if (title) {
+                fetch('/Admin/EtkinlikGuncelle?id=' + encodeURIComponent(id) + '&baslik=' + encodeURIComponent(title) + '&tarih=' + date, {
+                    method: 'POST'
+                }).then(function() {
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('etkinlikDuzenleModal'));
+                    modal.hide();
+                    calendar.refetchEvents();
+                });
+            }
+        });
+
+        // SİLME İŞLEMİ (YENİ ARAYÜZ BAĞLANTISI)
+        document.getElementById('btnDeleteEvent').addEventListener('click', function() {
+            if(confirm("Bu etkinliği silmek istediğinize emin misiniz?")) {
+                var id = document.getElementById('editEventId').value;
+                fetch('/Admin/AjandaIslemGuncelle?id=' + encodeURIComponent(id) + '&islem=sil', {
+                    method: 'POST'
+                }).then(function() {
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('etkinlikDuzenleModal'));
+                    modal.hide();
+                    calendar.refetchEvents();
+                });
+            }
+        });
+
+        // YAPILDI İŞLEMİ (YENİ ARAYÜZ BAĞLANTISI)
+        document.getElementById('btnCompleteEvent').addEventListener('click', function() {
+            var id = document.getElementById('editEventId').value;
+            fetch('/Admin/AjandaIslemGuncelle?id=' + encodeURIComponent(id) + '&islem=yapildi', {
+                method: 'POST'
+            }).then(function() {
+                var modal = bootstrap.Modal.getInstance(document.getElementById('etkinlikDuzenleModal'));
+                modal.hide();
+                calendar.refetchEvents();
+            });
+        });
+    });
+
+    function bugununRaporunuAl() {
+        var today = new Date();
+        var yyyy = today.getFullYear();
+        var mm = String(today.getMonth() + 1).padStart(2, '0');
+        var dd = String(today.getDate()).padStart(2, '0');
+        var dateString = yyyy + '-' + mm + '-' + dd;
+        var displayDate = dd + '.' + mm + '.' + yyyy;
+
+        var allEvents = calendar.getEvents();
+        var todayEvents = allEvents.filter(function(e) { return e.startStr === dateString; });
+
+        document.getElementById('raporBaslik').innerText = displayDate + ' Tarihli Günlük Rapor';
+
+        var icerikHtml = '<div class="mb-4"><h5 class="fw-bold border-bottom pb-2">Planlanan Görevler ve Etkinlikler</h5>';
+        
+        if (todayEvents.length > 0) {
+            icerikHtml += '<ul class="list-group list-group-flush mt-3">';
+            todayEvents.forEach(function(evt) {
+                icerikHtml += '<li class="list-group-item d-flex align-items-center py-3"><i class="fa-regular fa-square-check fa-lg text-muted me-3"></i><span class="fs-5">' + evt.title + '</span></li>';
+            });
+            icerikHtml += '</ul>';
+        } else {
+            icerikHtml += '<div class="alert alert-secondary mt-3">Bugün için planlanmış herhangi bir etkinlik bulunmamaktadır.</div>';
+        }
+        icerikHtml += '</div><div class="mt-5 pt-3 text-end border-top text-muted small"><em>Rapor Çıktı Saati: ' + String(today.getHours()).padStart(2,'0') + ':' + String(today.getMinutes()).padStart(2,'0') + '</em><br><em>Sistem Yöneticisi</em></div>';
+
+        document.getElementById('raporIcerik').innerHTML = icerikHtml;
+        var raporModal = new bootstrap.Modal(document.getElementById('raporModal'));
+        raporModal.show();
+    }
+</script>
+
+<style>
+    #calendar { max-width: 100%; margin: 0 auto; }
+    .fc-theme-standard .fc-scrollgrid { border-radius: 8px; overflow: hidden; }
+    .fc-event { cursor: pointer; padding: 4px; border-radius: 4px; font-weight: 500; }
+    .fc-toolbar-title { font-weight: bold; color: #333; }
+    .fc-button-primary { background-color: #f8f9fa !important; border-color: #ddd !important; color: #333 !important; }
+    .fc-button-primary:hover { background-color: #e9ecef !important; }
+    .fc-button-active { background-color: #ffc107 !important; border-color: #ffc107 !important; color: #000 !important; }
+    
+    @@media print {
+        body * { visibility: hidden; }
+        #raporModal .modal-content, #raporModal .modal-content * {
+            visibility: visible;
+        }
+        #raporModal .modal-content {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
+</style>
